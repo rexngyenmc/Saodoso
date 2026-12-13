@@ -7,7 +7,7 @@
 #app{max-width:1440px;margin:auto;padding:24px 28px 40px}
 header{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:17px 19px;margin:0 0 8px;background:#fff;color:#202b26;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}header b{margin-right:auto;font-size:19px;line-height:1.25;letter-spacing:-.02em;color:#1f3027}header span{color:#536258;font-size:12px;padding:7px 4px}
 nav{display:flex;gap:4px;width:100%;margin:0 0 18px;padding:10px 12px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
-button,input,select{padding:9px 12px;border:1px solid #d9e1da;border-radius:8px;background:#fff;color:#26332a;max-width:100%}button{font-size:13px;font-weight:650;transition:background-color .15s,border-color .15s,color .15s}button:hover{background:#f0f4f0}.pri{background:var(--primary)!important;border-color:var(--primary)!important;color:#fff!important}.pri:hover{background:var(--primary2)!important}
+button,input,select{padding:9px 12px;border:1px solid #d9e1da;border-radius:8px;background:#fff;color:#26332a;max-width:100%}button{font-size:13px;font-weight:650;transition:background-color .15s,border-color .15s,color .15s}button:hover{background:#f0f4f0}.pri{background:var(--primary)!important;border-color:var(--primary)!important;color:#fff!important}.pri:hover{background:var(--primary2)!important}.danger{color:#a23434;border-color:#e4c4c3;background:#fff9f8}.danger:hover{background:#ffeded}
 main{max-width:none;margin:auto;padding:0}.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:21px;margin-bottom:16px;box-shadow:var(--shadow)}.auth{max-width:440px;margin:40px auto;padding:34px}.auth h2{font-size:22px;color:#1e3026}.auth input,.auth select,.auth button{width:100%;margin-top:8px}
 #app.auth-screen{min-height:1a00vh;max-width:none;margin:0;padding:22px;display:flex;align-items:center;justify-content:center}
 .auth-box{width:min(430px,100%);margin:0;padding:32px;background:#fff;border:1px solid #dfe6df;border-radius:14px;box-shadow:0 16px 45px rgba(32,54,41,.10)}
@@ -24,6 +24,7 @@ dialog{border:1px solid var(--border);border-radius:13px;width:min(900px,calc(10
 </style></head><body>
 <div id="app"></div><dialog id="dlg" aria-label="Hộp thoại"></dialog><div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
 "use strict";
 const SUPABASE_URL="https://lshiikhemxmhonjawzlx.supabase.co", SUPABASE_ANON_KEY="sb_publishable_cPEg0M58RBGhSxr0gMOQ2A_bpGjB6W8"; // Publishable key, được phép để ở trình duyệt
@@ -118,6 +119,55 @@ function csv(name,sc){
  download(`saodo-${name}.csv`,'\ufeff'+[['Hạng','Lớp','Điểm'],...ranked(sc).map((r,i)=>[i+1,...r])].map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv');
 }
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function downloadBlob(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const xmlEsc=v=>String(v??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
+function wordRun(text,{bold=false,size=22,color='26332A'}={}){return`<w:r><w:rPr>${bold?'<w:b/>':''}<w:color w:val="${color}"/><w:sz w:val="${size}"/></w:rPr><w:t xml:space="preserve">${xmlEsc(text)}</w:t></w:r>`}
+function wordParagraph(text,opts={}){const align=opts.align?`<w:pPr><w:jc w:val="${opts.align}"/></w:pPr>`:'';return`<w:p>${align}${wordRun(text,opts)}</w:p>`}
+function wordCell(text,bold=false){return`<w:tc><w:tcPr><w:tcW w:w="2600" w:type="dxa"/></w:tcPr><w:p>${wordRun(text,{bold,size:20})}</w:p></w:tc>`}
+async function exportReport(){
+ if(!window.JSZip)return toast('Không tải được thư viện tạo file Word. Hãy kiểm tra kết nối mạng.');
+ try{
+  const now=new Date(),rank=ranked(scores()),rows=[['Hạng','Lớp','Điểm'],...rank.map(([c,v],i)=>[String(i+1),c,String(v)])];
+  const tblRows=rows.map((r,i)=>`<w:tr>${r.map(v=>wordCell(v,i===0)).join('')}</w:tr>`).join('');
+  const borders='<w:top w:val="single" w:sz="6" w:color="B8C5BB"/><w:left w:val="single" w:sz="6" w:color="B8C5BB"/><w:bottom w:val="single" w:sz="6" w:color="B8C5BB"/><w:right w:val="single" w:sz="6" w:color="B8C5BB"/><w:insideH w:val="single" w:sz="4" w:color="D7DFD8"/><w:insideV w:val="single" w:sz="4" w:color="D7DFD8"/>';
+  const body=wordParagraph('BÁO CÁO THI ĐUA SAO ĐỎ',{bold:true,size:32,align:'center'})+wordParagraph('Liên đội Phước An',{bold:true,size:24,align:'center'})+wordParagraph(`Ngày lập: ${now.toLocaleString('vi-VN')}`)+wordParagraph(`Tuần đang thực hiện: ${S.activeWeek.number}`)+wordParagraph(`Số phiên chấm trong tuần: ${S.sessions.length}`)+wordParagraph('Bảng xếp hạng các lớp',{bold:true,size:24})+`<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>${borders}</w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="2600"/><w:gridCol w:w="2600"/><w:gridCol w:w="2600"/></w:tblGrid>${tblRows}</w:tbl>`+wordParagraph('Báo cáo được tạo tự động từ hệ thống SAO ĐỎ SỐ.',{size:18,color:'68756D'});
+  const xml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850"/></w:sectPr></w:body></w:document>`;
+  const zip=new JSZip();
+  zip.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  zip.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  zip.file('word/document.xml',xml);
+  const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  downloadBlob(`bao-cao-thi-dua-${now.toISOString().slice(0,10)}.docx`,blob);toast('Đã xuất báo cáo Word');
+ }catch(e){toast('Không xuất được báo cáo: '+e.message)}
+}
+async function deleteCompetitionData(){
+ if(!confirm('XÓA DỮ LIỆU THI ĐUA? Thao tác sẽ xóa điểm các lớp, phiên chấm, lịch sử tuần/tháng/năm và dữ liệu legacy. Tài khoản, phân công và tiêu chí được giữ lại.'))return;
+ if(prompt('Để xác nhận, nhập chính xác: XOA DU LIEU THI DUA')!=='XOA DU LIEU THI DUA')return toast('Đã hủy thao tác xóa.');
+ const b=$('#deleteCompetition');if(b)b.disabled=true;
+ const{error}=await db.rpc('admin_reset_competition_data');
+ if(error){if(b)b.disabled=false;return toast('Không thể xóa dữ liệu: '+error.message)}
+ toast('Đã xóa dữ liệu thi đua; tài khoản, phân công và tiêu chí được giữ nguyên.');await load();
+}
+async function runSystemCheck(){
+ const b=$('#systemCheck');if(b)b.disabled=true;
+ const checks=[];
+ try{
+  const{data:authData,error:authError}=await db.auth.getSession();
+  checks.push({label:'Phiên đăng nhập',level:!authError&&!!authData.session?'ok':'error',message:authError?authError.message:authData.session?'Đang đăng nhập.':'Không tìm thấy phiên đăng nhập.'});
+  const roleResult=await db.rpc('my_role');
+  checks.push({label:'Quyền Tổng phụ trách',level:!roleResult.error&&roleResult.data==='tongphutrach'?'ok':'error',message:roleResult.error?roleResult.error.message:roleResult.data==='tongphutrach'?'Quyền hợp lệ.':'Tài khoản hiện tại không có quyền Tổng phụ trách.'});
+  const remote=await db.from('school_state').select('revision').eq('id',1).maybeSingle();
+  const revisionMatch=!remote.error&&remote.data&&Number(remote.data.revision)===Number(S?.revision);
+  checks.push({label:'Kết nối dữ liệu thi đua',level:remote.error||!remote.data?'error':revisionMatch?'ok':'warning',message:remote.error?remote.error.message:!remote.data?'Không tìm thấy dữ liệu trạng thái.':revisionMatch?'Đã đồng bộ phiên bản '+remote.data.revision+'.':'Dữ liệu trên máy chủ đã đổi; hãy tải lại trang.'});
+  const criteria=await db.from('criteria').select('id',{count:'exact',head:true});
+  checks.push({label:'Tiêu chí chấm điểm',level:criteria.error||!criteria.count?'error':'ok',message:criteria.error?criteria.error.message:criteria.count?`Đọc được ${criteria.count} tiêu chí.`:'Chưa có tiêu chí chấm điểm.'});
+  const validState=!!S&&CLASSES.every(c=>S.classes?.[c]&&Number.isFinite(Number(S.classes[c].total)))&&Array.isArray(S.sessions)&&Array.isArray(S.weeks)&&Array.isArray(S.months)&&Array.isArray(S.years)&&Array.isArray(S.monthQueue)&&!!S.activeWeek;
+  checks.push({label:'Cấu trúc dữ liệu',level:validState?'ok':'error',message:validState?'Các trường điểm, lịch sử và tuần hiện tại hợp lệ.':'Thiếu hoặc sai cấu trúc dữ liệu thi đua.'});
+ }catch(e){checks.push({label:'Kiểm tra hệ thống',level:'error',message:e.message})}
+ finally{if(b)b.disabled=false}
+ const labels={ok:'OK',warning:'CẢNH BÁO',error:'LỖI'};
+ modal('Kiểm tra lỗi hệ thống',`<p>Thời điểm kiểm tra: ${esc(new Date().toLocaleString('vi-VN'))}</p><ul>${checks.map(c=>`<li><b>${esc(c.label)} — ${labels[c.level]}:</b> ${esc(c.message)}</li>`).join('')}</ul>`);
+}
 function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return`${t.getUTCFullYear()}-W${String(Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)).padStart(2,'0')}`}
 const sum=a=>Object.fromEntries(CLASSES.map(c=>[c,a.reduce((t,x)=>t+x.scores[c],0)]));
 const two=n=>String(n).padStart(2,'0');
@@ -169,9 +219,12 @@ function score(){
  };
 }
 function tools(){
-	 $('#view').innerHTML=`<div class="card">${admin()?'<button id="bak">Sao lưu JSON</button> <button id="showRoleAccounts" type="button" class="pri" aria-controls="roleAccountsPanel" aria-expanded="false">Danh sách tài khoản theo chức vụ</button><div id="roleAccountsPanel" hidden><p id="roleAccountsStatus">Nhấn nút để tải danh sách tài khoản.</p><div id="roleAccounts"></div></div>':'Chỉ Tổng phụ trách dùng được các tiện ích quản trị.'}</div>`;
-	 if(!admin())return;
-	 $('#bak').onclick=()=>download('saodo-backup.json',JSON.stringify({format:'PHUOCAN_SAODO_BACKUP',schemaVersion:4,exportedAt:new Date().toISOString(),data:S}),'application/json');
+		 $('#view').innerHTML=`<div class="card">${admin()?'<div class="row"><button id="bak">Sao lưu JSON</button><button id="report">Xuất báo cáo Word</button><button id="deleteCompetition" class="danger">Xóa dữ liệu thi đua</button><button id="systemCheck">Kiểm tra lỗi hệ thống</button><button id="showRoleAccounts" type="button" class="pri" aria-controls="roleAccountsPanel" aria-expanded="false">Danh sách tài khoản theo chức vụ</button></div><div id="roleAccountsPanel" hidden><p id="roleAccountsStatus">Nhấn nút để tải danh sách tài khoản.</p><div id="roleAccounts"></div></div>':'Chỉ Tổng phụ trách dùng được các tiện ích quản trị.'}</div>`;
+		 if(!admin())return;
+		 $('#bak').onclick=()=>download('saodo-backup.json',JSON.stringify({format:'PHUOCAN_SAODO_BACKUP',schemaVersion:4,exportedAt:new Date().toISOString(),data:S}),'application/json');
+		 $('#report').onclick=exportReport;
+		 $('#deleteCompetition').onclick=deleteCompetitionData;
+		 $('#systemCheck').onclick=runSystemCheck;
 	 let loaded=false;
 	 $('#showRoleAccounts').onclick=async e=>{
 	  const panel=$('#roleAccountsPanel'),open=panel.hidden;
