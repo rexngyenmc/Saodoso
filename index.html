@@ -2,24 +2,25 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SAO ĐỎ SỐ – Liên đội Phước An</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5f2;font:15px Inter,"Segoe UI",sans-serif;color:#1d2a23}
-header,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px}header{background:#1f533e;color:#fff}header b{margin-right:auto}
-main{max-width:1100px;margin:auto;padding:16px}
-button,input,select{font:inherit;padding:9px 12px;border:1px solid #dfe5df;border-radius:8px;background:#fff;color:inherit;max-width:100%}
-button{cursor:pointer}button:disabled{opacity:.5}.pri{background:#27664d;border-color:#27664d;color:#fff}
-.card{background:#fff;border:1px solid #dfe5df;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stats b{display:block;font-size:22px;color:#27664d}
-.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #dfe5df;text-align:left}
-tr.top{background:#e7f2ec;font-weight:700}.neg{color:#b42318}
-.score{display:grid;grid-template-columns:1fr 260px;gap:12px}.total{position:sticky;top:12px;align-self:start}
-.row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.row input{flex:1;min-width:0}.row input[type=number]{flex:0 0 80px}
-.auth{max-width:380px;margin:40px auto}.auth input,.auth select,.auth button{width:100%;margin-top:8px}
-dialog{border:0;border-radius:14px;width:min(720px,100%);max-height:90vh;padding:16px}
-#toast{position:fixed;left:50%;transform:translateX(-50%);top:12px;background:#1f533e;color:#fff;padding:10px 16px;border-radius:8px;z-index:9}#toast:empty{display:none}
-@media(max-width:1000px){.stats{grid-template-columns:1fr 1fr}}
-@media(max-width:700px){input,select{font-size:16px}nav{position:fixed;bottom:0;left:0;right:0;background:#fff;justify-content:space-around;flex-wrap:nowrap;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}nav button{padding:8px 6px;font-size:13px}
-main{padding-bottom:90px}.score{display:block;padding-bottom:150px}.total{position:fixed;top:auto;bottom:calc(52px + env(safe-area-inset-bottom));left:0;right:0;margin:0;padding:8px 14px}dialog{width:100%;height:100%;max-width:100%;max-height:100%;border-radius:0}}
-@media(max-width:420px){.stats{gap:6px}main{padding-left:8px;padding-right:8px}}
+:root{--bg:#f3f5f2;--card:#fff;--text:#202b26;--muted:#69766e;--primary:#27664d;--primary2:#1f533e;--border:#dfe5df;--shadow:0 2px 10px rgba(27,47,36,.055)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font:15px Inter,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}.hidden{display:none!important}:focus-visible{outline:3px solid rgba(48,119,81,.32);outline-offset:2px}
+#app{max-width:1440px;margin:auto;padding:24px 28px 40px}
+header{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:17px 19px;margin:0 0 8px;background:#fff;color:#202b26;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}header b{margin-right:auto;font-size:19px;line-height:1.25;letter-spacing:-.02em;color:#1f3027}header span{color:#536258;font-size:12px;padding:7px 4px}
+nav{display:flex;gap:4px;width:100%;margin:0 0 18px;padding:10px 12px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+button,input,select{padding:9px 12px;border:1px solid #d9e1da;border-radius:8px;background:#fff;color:#26332a;max-width:100%}button{font-size:13px;font-weight:650;transition:background-color .15s,border-color .15s,color .15s}button:hover{background:#f0f4f0}.pri{background:var(--primary)!important;border-color:var(--primary)!important;color:#fff!important}.pri:hover{background:var(--primary2)!important}
+main{max-width:none;margin:auto;padding:0}.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:21px;margin-bottom:16px;box-shadow:var(--shadow)}.auth{max-width:440px;margin:40px auto;padding:34px}.auth h2{font-size:22px;color:#1e3026}.auth input,.auth select,.auth button{width:100%;margin-top:8px}
+#app.auth-screen{min-height:1a00vh;max-width:none;margin:0;padding:22px;display:flex;align-items:center;justify-content:center}
+.auth-box{width:min(430px,100%);margin:0;padding:32px;background:#fff;border:1px solid #dfe6df;border-radius:14px;box-shadow:0 16px 45px rgba(32,54,41,.10)}
+.auth-logo{display:grid;place-items:center;width:52px;height:52px;margin:0 0 18px;border-radius:12px;background:#e7f0e9;color:#27664d;font-size:16px;font-weight:800;letter-spacing:.06em}
+.auth-box h2{font-size:22px;line-height:1.25;letter-spacing:-.025em;margin:0 0 7px;color:#1e3026}.auth-box .auth-subtitle{margin:0 0 14px;color:#68756d}.auth-box label{display:block;margin-top:12px;color:#35443b;font-weight:600;font-size:13px}.auth-box input,.auth-box select{width:100%;background:#fff;color:#202b26;border:1px solid #d7dfd8;border-radius:8px;padding:11px 12px;margin-top:6px}.auth-box button{width:100%;margin-top:9px}.auth-box .auth-register{margin:0 0 10px;background:#e2efe6;color:#245a3f;border:1px solid #d3e6d9}.auth-box .auth-register:hover{background:#d6e9dc}.auth-box .auth-primary{margin-top:18px;background:#e2efe6;color:#245a3f;border:1px solid #d3e6d9}.auth-box .auth-primary:hover{background:#d6e9dc}.auth-box .auth-forgot{width:auto;margin:8px 0 0;padding:7px 10px;background:#fff;color:#43534a;border:1px solid #dce3dd}.auth-password-row{display:flex;gap:7px;align-items:center}.auth-password-row input{flex:1;min-width:0}.auth-password-row button{width:auto;white-space:nowrap;padding:8px 11px}.auth-footnote{font-size:12px;color:#748078;line-height:1.55;margin:50px 0 10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.stats .card{padding:17px 18px;font-size:12px;color:#69766e}.stats b{display:block;font-size:25px;line-height:1.2;margin-top:5px;color:#213a2c;overflow-wrap:anywhere}
+.scroll{overflow:auto;max-width:100%;border:1px solid #e1e7e1;border-radius:9px;background:#fff}table{width:100%;border-collapse:collapse;min-width:520px}td,th{padding:10px 12px;border:0;border-bottom:1px solid #e8ece8;text-align:center}th{background:#f4f6f3;color:#546259;font-size:11px;font-weight:700;letter-spacing:.045em;text-transform:uppercase;white-space:nowrap;position:sticky;top:0;z-index:1}td{font-size:13px;color:#344139}tr.top td{background:#f0f5ef;font-weight:700}tbody tr:last-child td{border-bottom:0}tr:hover td{background:#f7f9f6}.neg{color:#b64b45;font-weight:700}
+.score{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}.total{position:sticky;top:18px;align-self:start;background:#f8faf7;padding:19px}.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:0}.row input[type=number]{flex:0 0 82px}.k{background:#fff}.k>b{color:#35453b}.total #sum{line-height:1.7;color:#344139}#sum>b{color:#27664d}
+dialog{border:1px solid var(--border);border-radius:13px;width:min(900px,calc(100% - 32px));max-height:90vh;padding:22px;box-shadow:0 20px 55px rgba(20,35,25,.18)}dialog::backdrop{background:rgba(24,36,28,.48);backdrop-filter:blur(2px)}details{padding:10px 0;border-bottom:1px solid #e8ece8}summary{cursor:pointer;color:#344139}#toast{position:fixed;right:18px;bottom:18px;left:auto;top:auto;transform:none;background:#fff;color:#304238;border:1px solid #dce4dc;padding:12px 14px;border-radius:9px;z-index:10000;box-shadow:0 8px 25px rgba(30,47,36,.12);max-width:min(420px,calc(100vw - 36px))}#toast:empty{display:none}
+@media(max-width:1000px){#app{padding:16px}.score{grid-template-columns:1fr;gap:12px}.total{position:static}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}#app{padding:10px}header{padding:12px 14px;gap:8px;align-items:center}header b{flex:1 1 100%;font-size:17px}header span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav{position:fixed;left:0;right:0;bottom:0;z-index:3000;width:auto;margin:0;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#fff;border:0;border-top:1px solid #dfe5df;border-radius:0;box-shadow:0 -4px 16px rgba(27,47,36,.10)}nav button{flex:1 1 0;min-width:0;min-height:46px;padding:6px 2px;font-size:12px;line-height:1.25;border-radius:10px;text-align:center}main{padding-bottom:0}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:14px}.auth{padding:26px 22px}#app.auth-screen{padding:18px}.auth-box{padding:28px 22px}.auth-box input,.auth-box select,input,select{font-size:16px}.score{display:block;padding-bottom:120px}.total{position:fixed;left:8px;right:8px;top:auto;bottom:calc(64px + env(safe-area-inset-bottom));z-index:2500;margin:0;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 -4px 18px rgba(0,0,0,.14)}.total #sum{flex:1;font-size:12px}.total .row{margin:0}.total .row button{padding:8px}.scroll{border-radius:8px}table{min-width:520px}td,th{padding:8px 9px}dialog{width:100%;height:100%;max-width:100%;max-height:100%;margin:0;border-radius:0;padding:16px 14px calc(24px + env(safe-area-inset-bottom))}#toast{left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:none}}
+@media(max-width:420px){.stats{gap:8px}.stats .card{padding:11px}.stats b{font-size:19px}#app{padding-left:8px;padding-right:8px}.total .row{gap:4px}.total .row button{padding:7px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body>
 <div id="app"></div><dialog id="dlg" aria-label="Hộp thoại"></dialog><div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -37,16 +38,16 @@ let db,me,S,crit=[],mine=[],tab='week',cls='',draft={},custom=[],busy=false,pick
 const admin=()=>me.role==='tongphutrach';
 
 function auth(mode='in',msg=''){
- const up=mode==='up';
- $('#app').innerHTML=`<form class="card auth" id="f"><h2>PA · SAO ĐỎ PHƯỚC AN</h2><p class="neg" role="alert">${esc(msg)}</p>
- ${up?`<input name="name" placeholder="Họ tên" aria-label="Họ tên" minlength="2" maxlength="80" required><select name="cls" aria-label="Lớp đang học">${opts(CLASSES)}</select>`:''}
- <input name="email" type="email" placeholder="Email" aria-label="Email" required>
- <input name="pw" type="password" placeholder="Mật khẩu" aria-label="Mật khẩu" minlength="6" required>
- ${up?'<input name="pw2" type="password" placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu" required>':''}
- <button type="button" id="eye">Hiện mật khẩu</button><button class="pri">${up?'Đăng ký':'Đăng nhập'}</button>
- <button type="button" id="sw">${up?'Đã có tài khoản':'Tạo tài khoản'}</button>${up?'':'<button type="button" id="forgot">Quên mật khẩu</button>'}</form>`;
+ const up=mode==='up';$('#app').classList.add('auth-screen');
+ $('#app').innerHTML=`<form class="auth-box" id="f"><div class="auth-logo" aria-hidden="true">PA</div><h2>SAO ĐỎ PHƯỚC AN</h2><p class="auth-subtitle">${up?'Tạo tài khoản để sử dụng hệ thống.':'Đăng nhập bằng tài khoản Supabase của bạn.'}</p>
+ <button type="button" id="sw" class="auth-register">${up?'Đã có tài khoản? Đăng nhập':'Tạo tài khoản'}</button>
+ ${up?`<label for="authName">Họ và tên</label><input id="authName" name="name" placeholder="Nhập họ và tên" aria-label="Họ và tên" minlength="2" maxlength="80" required><label for="authClass">Lớp đang học</label><select id="authClass" name="cls" aria-label="Lớp đang học" required><option value="">Chọn lớp đang học</option>${CLASSES.map(c=>`<option>${c}</option>`).join('')}</select>`:''}
+ <label for="authEmail">Email</label><input id="authEmail" name="email" type="email" placeholder="Nhập email đăng nhập" aria-label="Email" required>
+ <label for="authPassword">Mật khẩu${up?' (tối thiểu 6 ký tự)':''}</label><div class="auth-password-row"><input id="authPassword" name="pw" type="password" placeholder="Nhập mật khẩu" aria-label="Mật khẩu" minlength="6" required><button type="button" id="eye">Hiện</button></div>
+ ${up?'<label for="authPassword2">Nhập lại mật khẩu</label><input id="authPassword2" name="pw2" type="password" placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu" required>':'<button type="button" id="forgot" class="auth-forgot">Quên mật khẩu?</button>'}
+ <p class="neg" role="alert">${esc(msg)}</p><button class="auth-primary">${up?'Tạo tài khoản':'Đăng nhập'}</button><p class="auth-footnote">Xác thực và dữ liệu thi đua được đồng bộ trực tuyến qua hệ thống. Vui lòng bảo mật thông tin đăng nhập.</p></form>`;
  const f=$('#f');
- $('#eye').onclick=e=>{const show=f.pw.type==='password';f.querySelectorAll('[name^=pw]').forEach(i=>i.type=show?'text':'password');e.target.textContent=show?'Ẩn mật khẩu':'Hiện mật khẩu'};
+ $('#eye').onclick=e=>{const show=f.pw.type==='password';f.querySelectorAll('[name^=pw]').forEach(i=>i.type=show?'text':'password');e.target.textContent=show?'Ẩn':'Hiện'};
  $('#sw').onclick=()=>auth(up?'in':'up');
  if(!up)$('#forgot').onclick=async()=>{if(!f.email.reportValidity())return;const{error}=await db.auth.resetPasswordForEmail(f.email.value,{redirectTo:location.href});toast(error?error.message:'Đã gửi email đặt lại mật khẩu')};
  f.onsubmit=async e=>{e.preventDefault();const email=f.email.value,password=f.pw.value;
@@ -84,6 +85,7 @@ const rankTable=(sc,n,detail)=>`<div class="scroll"><table><tr><th>Hạng</th><t
 const periodName=p=>p.label||`Tuần ${p.number} · ${p.iso}`;
 
 function render(){
+ $('#app').classList.remove('auth-screen');
  const top=ranked(scores())[0],T={week:'Tuần',month:'Tháng',year:'Năm',score:'Chấm điểm',tools:'Tiện ích'};
  $('#app').innerHTML=`<header><b>SAO ĐỎ SỐ</b><span>${esc(me.full_name)} · ${ROLES[me.role]}</span>${admin()?'<button id="assign">Phân công Sao Đỏ</button>':''}<button id="out">Đăng xuất</button></header>
  <nav aria-label="Menu">${Object.entries(T).map(([k,v])=>`<button data-tab="${k}" class="${k===tab?'pri':''}" ${k==='score'&&!mine.length?'disabled':''}>${v}</button>`).join('')}</nav>
