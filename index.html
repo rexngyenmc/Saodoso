@@ -169,20 +169,26 @@ function score(){
  };
 }
 function tools(){
- $('#view').innerHTML=`<div class="card">${admin()?'<button id="bak">Sao lưu JSON</button><h3>Danh sách tài khoản theo chức vụ</h3><p id="roleAccountsStatus">Đang tải danh sách…</p><div id="roleAccounts"></div>':'Chỉ Tổng phụ trách dùng được các tiện ích quản trị.'}</div>`;
- if(!admin())return;
- $('#bak').onclick=()=>download('saodo-backup.json',JSON.stringify({format:'PHUOCAN_SAODO_BACKUP',schemaVersion:4,exportedAt:new Date().toISOString(),data:S}),'application/json');
- loadRoleAccounts();
+	 $('#view').innerHTML=`<div class="card">${admin()?'<button id="bak">Sao lưu JSON</button> <button id="showRoleAccounts" type="button" class="pri" aria-controls="roleAccountsPanel" aria-expanded="false">Danh sách tài khoản theo chức vụ</button><div id="roleAccountsPanel" hidden><p id="roleAccountsStatus">Nhấn nút để tải danh sách tài khoản.</p><div id="roleAccounts"></div></div>':'Chỉ Tổng phụ trách dùng được các tiện ích quản trị.'}</div>`;
+	 if(!admin())return;
+	 $('#bak').onclick=()=>download('saodo-backup.json',JSON.stringify({format:'PHUOCAN_SAODO_BACKUP',schemaVersion:4,exportedAt:new Date().toISOString(),data:S}),'application/json');
+	 let loaded=false;
+	 $('#showRoleAccounts').onclick=async e=>{
+	  const panel=$('#roleAccountsPanel'),open=panel.hidden;
+	  panel.hidden=!open;e.currentTarget.setAttribute('aria-expanded',String(open));
+	  if(open&&!loaded){e.currentTarget.disabled=true;$('#roleAccountsStatus').textContent='Đang tải danh sách…';loaded=await loadRoleAccounts();e.currentTarget.disabled=false}
+	 };
 }
 async function loadRoleAccounts(){
- const status=$('#roleAccountsStatus'), box=$('#roleAccounts');
- if(!status||!box)return;
- const{data,error}=await db.rpc('admin_list_role_accounts');
- if(error){status.textContent='Chưa cấu hình được danh sách tài khoản. Cần triển khai RPC admin_list_role_accounts có kiểm tra quyền Tổng phụ trách ở database.';return}
- if(!Array.isArray(data)||!data.length){status.textContent='Chưa có tài khoản.';return}
- status.textContent=`Có ${data.length} tài khoản`;
- const rows=data.slice().sort((a,b)=>(ROLES[a.role]||a.role||'').localeCompare(ROLES[b.role]||b.role||'','vi'));
- box.innerHTML=`<div class="scroll"><table><thead><tr><th>Họ tên</th><th>Email</th><th>Chức vụ</th><th>Trạng thái</th></tr></thead><tbody>${rows.map(u=>`<tr><td>${esc(u.full_name)}</td><td>${esc(u.email)}</td><td>${esc(ROLES[u.role]||u.role)}</td><td>${esc(u.status)}</td></tr>`).join('')}</tbody></table></div>`;
+	 const status=$('#roleAccountsStatus'), box=$('#roleAccounts');
+	 if(!status||!box)return false;
+	 const{data,error}=await db.rpc('admin_list_role_accounts');
+	 if(error){status.textContent='Không tải được danh sách tài khoản: '+error.message;return false}
+	 if(!Array.isArray(data)||!data.length){status.textContent='Chưa có tài khoản.';return true}
+	 status.textContent=`Có ${data.length} tài khoản`;
+	 const rows=data.slice().sort((a,b)=>(ROLES[a.role]||a.role||'').localeCompare(ROLES[b.role]||b.role||'','vi'));
+	 box.innerHTML=`<div class="scroll"><table><thead><tr><th>Họ tên</th><th>Email</th><th>Chức vụ</th><th>Trạng thái</th></tr></thead><tbody>${rows.map(u=>`<tr><td>${esc(u.full_name)}</td><td>${esc(u.email)}</td><td>${esc(ROLES[u.role]||u.role)}</td><td>${esc(u.status)}</td></tr>`).join('')}</tbody></table></div>`;
+	 return true;
 }
 async function assign(){
  const{data,error}=await db.rpc('admin_list_scout_assignments');
