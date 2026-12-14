@@ -153,6 +153,7 @@ document.addEventListener('pointerdown',function(e){
 const SUPABASE_URL="https://lshiikhemxmhonjawzlx.supabase.co", SUPABASE_ANON_KEY="sb_publishable_cPEg0M58RBGhSxr0gMOQ2A_bpGjB6W8"; // Publishable key, được phép để ở trình duyệt
 const CLASSES=['6','7','8','9'].flatMap(g=>['A','B','C'].map(c=>g+c));
 const ROLES={saodo:'Sao Đỏ',gvcn:'GVCN',hieutruong:'Hiệu trưởng',tongphutrach:'Tổng phụ trách'};
+const STATUS={active:'Đang hoạt động',pending:'Chờ duyệt',inactive:'Đã khóa',disabled:'Đã khóa',blocked:'Đã khóa',locked:'Đã khóa'};
 const $=q=>document.querySelector(q);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const fold=v=>v.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
@@ -165,26 +166,26 @@ const vis=()=>isGv()?[me.study_class].filter(Boolean):CLASSES;
 
 function auth(mode='in',msg=''){
  const up=mode==='up';$('#app').classList.add('auth-screen');
- $('#app').innerHTML=`<form class="auth-box" id="f"><div class="auth-logo" aria-hidden="true">PA</div><h2>SAO ĐỎ PHƯỚC AN</h2><p class="auth-subtitle">${up?'Tạo tài khoản để sử dụng hệ thống.':'Đăng nhập bằng tài khoản Supabase của bạn.'}</p>
- <button type="button" id="sw" class="auth-register">${up?'Đã có tài khoản? Đăng nhập':'Tạo tài khoản'}</button>
- ${up?`<label for="authName">Họ và tên</label><input id="authName" name="name" placeholder="Nhập họ và tên" aria-label="Họ và tên" minlength="2" maxlength="80" required><label for="authClass">Lớp đang học</label><select id="authClass" name="cls" aria-label="Lớp đang học" required><option value="">Chọn lớp đang học</option>${CLASSES.map(c=>`<option>${c}</option>`).join('')}</select><label for="authRole">Chức vụ</label><select id="authRole" name="role" aria-label="Chức vụ" required><option value="saodo">Sao Đỏ</option><option value="gvcn">GVCN</option><option value="tongphutrach">Tổng phụ trách</option></select>`:''}
- <label for="authEmail">Email</label><input id="authEmail" name="email" type="email" placeholder="Nhập email đăng nhập" aria-label="Email" required>
+ $('#app').innerHTML=`<form class="auth-box" id="f"><div class="auth-logo" aria-hidden="true">PA</div><h2>SAO ĐỎ SỐ</h2><p class="auth-subtitle">${up?'Liên đội Phước An · Điền thông tin để đăng ký.':'Liên đội Phước An · Đăng nhập để tiếp tục.'}</p>
+ <button type="button" id="sw" class="auth-register">${up?'Đã có tài khoản? Đăng nhập':'Chưa có tài khoản? Đăng ký'}</button>
+ ${up?`<label for="authName">Họ và tên</label><input id="authName" name="name" placeholder="Nhập họ và tên" aria-label="Họ và tên" minlength="2" maxlength="80" required><label for="authClass">Lớp đang học</label><select id="authClass" name="cls" aria-label="Lớp đang học" required><option value="">Chọn lớp</option>${CLASSES.map(c=>`<option>${c}</option>`).join('')}</select><label for="authRole">Chức vụ</label><select id="authRole" name="role" aria-label="Chức vụ" required><option value="saodo">Sao Đỏ</option><option value="gvcn">GVCN</option><option value="tongphutrach">Tổng phụ trách</option></select>`:''}
+ <label for="authEmail">Email</label><input id="authEmail" name="email" type="email" placeholder="Email của bạn" aria-label="Email" required>
  <label for="authPassword">Mật khẩu${up?' (tối thiểu 6 ký tự)':''}</label><div class="auth-password-row"><input id="authPassword" name="pw" type="password" placeholder="Nhập mật khẩu" aria-label="Mật khẩu" minlength="6" required><button type="button" id="eye">Hiện</button></div>
  ${up?'<label for="authPassword2">Nhập lại mật khẩu</label><input id="authPassword2" name="pw2" type="password" placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu" required>':'<button type="button" id="forgot" class="auth-forgot">Quên mật khẩu?</button>'}
- <p class="neg" role="alert">${esc(msg)}</p><button class="auth-primary">${up?'Tạo tài khoản':'Đăng nhập'}</button><p class="auth-footnote">Xác thực và dữ liệu thi đua được đồng bộ trực tuyến qua hệ thống. Vui lòng bảo mật thông tin đăng nhập.</p></form>`;
+ <p class="neg" role="alert">${esc(msg)}</p><button class="auth-primary">${up?'Đăng ký':'Đăng nhập'}</button><p class="auth-footnote">Vui lòng không chia sẻ mật khẩu cho người khác.</p></form>`;
  const f=$('#f');
  $('#eye').onclick=e=>{const show=f.pw.type==='password';f.querySelectorAll('[name^=pw]').forEach(i=>i.type=show?'text':'password');e.target.textContent=show?'Ẩn':'Hiện'};
  $('#sw').onclick=()=>auth(up?'in':'up');
- if(!up)$('#forgot').onclick=async()=>{if(!f.email.reportValidity())return;const{error}=await db.auth.resetPasswordForEmail(f.email.value,{redirectTo:location.href});toast(error?error.message:'Đã gửi email đặt lại mật khẩu')};
+ if(!up)$('#forgot').onclick=async()=>{if(!f.email.reportValidity())return;const{error}=await db.auth.resetPasswordForEmail(f.email.value,{redirectTo:location.href});toast(error?error.message:'Đã gửi email hướng dẫn đặt lại mật khẩu.')};
  f.onsubmit=async e=>{e.preventDefault();const email=f.email.value,password=f.pw.value;
   if(up&&password!==f.pw2.value)return toast('Mật khẩu nhập lại không khớp');
 	  const{data,error}=up?await db.auth.signUp({email,password,options:{data:{full_name:f.elements.name.value.trim(),study_class:f.cls.value,requested_role:f.elements.role.value},emailRedirectTo:location.href}}):await db.auth.signInWithPassword({email,password});
   if(error)return toast(error.message);
-  if(data.session)enter(data.session.user);else auth('in','Hãy mở email để xác minh tài khoản.')};
+  if(data.session)enter(data.session.user);else auth('in','Đăng ký thành công. Vui lòng kiểm tra email để xác nhận tài khoản.')};
 }
 async function enter(u){
  const[p,sp]=await Promise.all([db.from('saodo_profiles').select('*').eq('id',u.id).maybeSingle(),db.rpc('my_role')]);
- const bad=p.error||sp.error?'Không tải được hồ sơ':!p.data?'Tài khoản thiếu hồ sơ':p.data.status!=='active'?'Tài khoản đang bị khóa':!ROLES[sp.data]?'Vai trò không hợp lệ':'';
+ const bad=p.error||sp.error?'Không tải được hồ sơ. Vui lòng thử lại.':!p.data?'Tài khoản chưa có hồ sơ. Vui lòng liên hệ Tổng phụ trách.':p.data.status!=='active'?'Tài khoản đã bị khóa. Vui lòng liên hệ Tổng phụ trách.':!ROLES[sp.data]?'Chức vụ của tài khoản không hợp lệ.':'';
  if(bad){await db.auth.signOut();return auth('in',bad)}
  me={...p.data,email:u.email,role:sp.data};
  const[k,a]=await Promise.all([db.from('criteria').select('*').order('id'),db.from('class_assignments').select('class_name').eq('user_id',u.id)]);
@@ -207,7 +208,7 @@ async function save(next){
 
 const scores=()=>Object.fromEntries(CLASSES.map(c=>[c,S.classes[c].total]));
 const ranked=sc=>CLASSES.map(c=>[c,sc[c]||0]).sort((a,b)=>b[1]-a[1]);
-const rankTable=(sc,n,detail)=>`<div class="scroll"><table><tr><th>Hạng</th><th>Lớp</th><th>Điểm</th>${detail?'<th>Số phiên</th><th></th>':''}</tr>${ranked(sc).map(([c,v],i)=>[c,v,i]).filter(([c])=>vis().includes(c)).map(([c,v,i])=>`<tr class="${i?'':'top'}" data-c="${c}"><td>${i+1}</td><td>${c}</td><td class="${v<0?'neg':''}">${v}</td>${detail?`<td>${n.filter(s=>s.class===c).length}</td><td><button data-detail="${c}">Chi tiết</button></td>`:''}</tr>`).join('')}</table></div>`;
+const rankTable=(sc,n,detail)=>`<div class="scroll"><table><tr><th>Hạng</th><th>Lớp</th><th>Điểm</th>${detail?'<th>Số phiếu</th><th></th>':''}</tr>${ranked(sc).map(([c,v],i)=>[c,v,i]).filter(([c])=>vis().includes(c)).map(([c,v,i])=>`<tr class="${i?'':'top'}" data-c="${c}"><td>${i+1}</td><td>${c}</td><td class="${v<0?'neg':''}">${v}</td>${detail?`<td>${n.filter(s=>s.class===c).length}</td><td><button data-detail="${c}">Chi tiết</button></td>`:''}</tr>`).join('')}</table></div>`;
 const periodName=p=>p.label||`Tuần ${p.number} · ${p.iso}`;
 
 function render(){
@@ -215,8 +216,8 @@ function render(){
  const rk=ranked(scores()),top=rk[0],mineRank=rk.findIndex(r=>r[0]===me.study_class)+1,T={week:'Tuần',month:'Tháng',year:'Năm',score:'Chấm điểm',tools:'Tiện ích'};
  $('#app').innerHTML=`<header><b>SAO ĐỎ SỐ</b><span>${esc(me.full_name)} · ${ROLES[me.role]}</span>${admin()?'<button id="assign">Phân công Sao Đỏ</button>':''}<button id="pwd">Đổi mật khẩu</button><button id="out">Đăng xuất</button></header>
  <nav aria-label="Menu">${Object.entries(T).map(([k,v])=>`<button data-tab="${k}" class="${k===tab?'pri':''}" ${k==='score'&&!mine.length?'disabled':''}>${v}</button>`).join('')}</nav>
- <main>${isGv()&&!me.study_class?'<p class="card">Tài khoản GVCN chưa được gán lớp chủ nhiệm. Hãy liên hệ Tổng phụ trách.</p>':''}${me.role==='saodo'&&!mine.length?'<p class="card">Bạn chưa được phân công lớp. Hãy liên hệ Tổng phụ trách.</p>':''}
- <div class="stats">${[isGv()?['Lớp của bạn',`${esc(me.study_class||'—')}: ${S.classes[me.study_class]?S.classes[me.study_class].total:0} điểm · hạng ${mineRank||'—'}`]:['Dẫn đầu tuần',`${top[0]}: ${top[1]}`],['Phiên chấm tuần này',S.sessions.filter(s=>vis().includes(s.class)).length],['Kỳ tháng',`${S.monthQueue.length}/4 · đã chốt ${S.meta.monthsCreatedTotal}`],['Lớp theo dõi',vis().length]].map(([a,b])=>`<div class="card">${a}<b>${b}</b></div>`).join('')}</div><section id="view"></section></main>`;
+ <main>${isGv()&&!me.study_class?'<p class="card">Tài khoản GVCN chưa được gán lớp chủ nhiệm. Vui lòng liên hệ Tổng phụ trách.</p>':''}${me.role==='saodo'&&!mine.length?'<p class="card">Bạn chưa được phân công lớp chấm. Vui lòng liên hệ Tổng phụ trách.</p>':''}
+ <div class="stats">${[isGv()?['Lớp của bạn',`${esc(me.study_class||'—')}: ${S.classes[me.study_class]?S.classes[me.study_class].total:0} điểm · hạng ${mineRank||'—'}`]:['Dẫn đầu tuần',`${top[0]}: ${top[1]}`],['Phiếu chấm tuần này',S.sessions.filter(s=>vis().includes(s.class)).length],['Tiến độ tháng',`${S.monthQueue.length}/4 tuần · ${S.meta.monthsCreatedTotal} tháng đã chốt`],['Lớp theo dõi',vis().length]].map(([a,b])=>`<div class="card">${a}<b>${b}</b></div>`).join('')}</div><section id="view"></section></main>`;
  $('#out').onclick=async()=>{await db.removeChannel(channel);await db.auth.signOut();S=me=null;draft={};custom=[];auth()};
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
  $('#pwd').onclick=changePassword;
@@ -231,12 +232,12 @@ function week(){
  if($('#csv'))$('#csv').onclick=()=>csv('tuan',scores());
  if(admin())$('#close').onclick=closeWeek;
 }
-const sessions=a=>a.slice().reverse().map(s=>`<details><summary>${new Date(s.at).toLocaleString('vi')} · ${s.class} · ${esc(s.by.name)} · ${s.before} → ${s.after} (${s.delta})</summary><ul>${s.lines.map(l=>`<li>${esc(l.name)} · ${esc(l.student)} × ${l.n}: ${l.n*l.pts}</li>`).join('')}</ul></details>`).join('')||'<p>Chưa có phiên chấm.</p>';
+const sessions=a=>a.slice().reverse().map(s=>`<details><summary>${new Date(s.at).toLocaleString('vi')} · ${s.class} · ${esc(s.by.name)} · ${s.before} → ${s.after} (${s.delta})</summary><ul>${s.lines.map(l=>`<li>${esc(l.name)} · ${esc(l.student)} × ${l.n}: ${l.n*l.pts}</li>`).join('')}</ul></details>`).join('')||'<p>Chưa có phiếu chấm.</p>';
 function modal(title,html){const d=$('#dlg');d.innerHTML=`<div class="row"><h3 style="margin:0 auto 0 0">${esc(title)}</h3><button id="x">Đóng</button></div>${html}`;$('#x').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.showModal()}
 function period(key){
  const list=S[key],p=list.find(x=>x.label===pick[key])||list.at(-1);
- if(!p){$('#view').innerHTML=`<p class="card">${key==='months'?'Cần chốt đủ 4 tuần để có kỳ tháng.':'Cần đủ 12 kỳ tháng để có kỳ năm.'}</p>`;return}
- $('#view').innerHTML=`<div class="card"><select id="per" aria-label="Chọn kỳ">${opts(list.map(x=>x.label),p.label)}</select> ${me.role!=='saodo'?'<button id="csv">Xuất CSV</button>':''}${rankTable(p.scores)}<h4>Các kỳ thành phần</h4>${p.parts.map(w=>`<details><summary>${esc(periodName(w))}</summary>${rankTable(w.scores)}</details>`).join('')}</div>`;
+ if(!p){$('#view').innerHTML=`<p class="card">${key==='months'?'Chưa có dữ liệu tháng. Cần chốt đủ 4 tuần.':'Chưa có dữ liệu năm học. Cần chốt đủ 12 tháng.'}</p>`;return}
+ $('#view').innerHTML=`<div class="card"><select id="per" aria-label="Chọn kỳ">${opts(list.map(x=>x.label),p.label)}</select> ${me.role!=='saodo'?'<button id="csv">Xuất CSV</button>':''}${rankTable(p.scores)}<h4>${key==='months'?'Chi tiết các tuần':'Chi tiết các tháng'}</h4>${p.parts.map(w=>`<details><summary>${esc(periodName(w))}</summary>${rankTable(w.scores)}</details>`).join('')}</div>`;
  $('#per').onchange=e=>{pick[key]=e.target.value;render()};
  if($('#csv'))$('#csv').onclick=()=>csv(p.label,p.scores);
 }
@@ -251,12 +252,12 @@ function wordRun(text,{bold=false,size=22,color='26332A'}={}){return`<w:r><w:rPr
 function wordParagraph(text,opts={}){const align=opts.align?`<w:pPr><w:jc w:val="${opts.align}"/></w:pPr>`:'';return`<w:p>${align}${wordRun(text,opts)}</w:p>`}
 function wordCell(text,bold=false){return`<w:tc><w:tcPr><w:tcW w:w="2600" w:type="dxa"/></w:tcPr><w:p>${wordRun(text,{bold,size:20})}</w:p></w:tc>`}
 async function exportReport(){
- if(!window.JSZip)return toast('Không tải được thư viện tạo file Word. Hãy kiểm tra kết nối mạng.');
+ if(!window.JSZip)return toast('Không tải được công cụ tạo file Word. Vui lòng kiểm tra kết nối mạng.');
  try{
   const now=new Date(),rank=ranked(scores()),rows=[['Hạng','Lớp','Điểm'],...rank.map(([c,v],i)=>[String(i+1),c,String(v)])];
   const tblRows=rows.map((r,i)=>`<w:tr>${r.map(v=>wordCell(v,i===0)).join('')}</w:tr>`).join('');
   const borders='<w:top w:val="single" w:sz="6" w:color="B8C5BB"/><w:left w:val="single" w:sz="6" w:color="B8C5BB"/><w:bottom w:val="single" w:sz="6" w:color="B8C5BB"/><w:right w:val="single" w:sz="6" w:color="B8C5BB"/><w:insideH w:val="single" w:sz="4" w:color="D7DFD8"/><w:insideV w:val="single" w:sz="4" w:color="D7DFD8"/>';
-  const body=wordParagraph('BÁO CÁO THI ĐUA SAO ĐỎ',{bold:true,size:32,align:'center'})+wordParagraph('Liên đội Phước An',{bold:true,size:24,align:'center'})+wordParagraph(`Ngày lập: ${now.toLocaleString('vi-VN')}`)+wordParagraph(`Tuần đang thực hiện: ${S.activeWeek.number}`)+wordParagraph(`Số phiên chấm trong tuần: ${S.sessions.length}`)+wordParagraph('Bảng xếp hạng các lớp',{bold:true,size:24})+`<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>${borders}</w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="2600"/><w:gridCol w:w="2600"/><w:gridCol w:w="2600"/></w:tblGrid>${tblRows}</w:tbl>`+wordParagraph('Báo cáo được tạo tự động từ hệ thống SAO ĐỎ SỐ.',{size:18,color:'68756D'});
+  const body=wordParagraph('BÁO CÁO THI ĐUA SAO ĐỎ',{bold:true,size:32,align:'center'})+wordParagraph('Liên đội Phước An',{bold:true,size:24,align:'center'})+wordParagraph(`Ngày lập: ${now.toLocaleString('vi-VN')}`)+wordParagraph(`Tuần hiện tại: ${S.activeWeek.number}`)+wordParagraph(`Số phiếu chấm trong tuần: ${S.sessions.length}`)+wordParagraph('Bảng xếp hạng các lớp',{bold:true,size:24})+`<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>${borders}</w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="2600"/><w:gridCol w:w="2600"/><w:gridCol w:w="2600"/></w:tblGrid>${tblRows}</w:tbl>`+wordParagraph('Báo cáo được tạo tự động từ hệ thống SAO ĐỎ SỐ.',{size:18,color:'68756D'});
   const xml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850"/></w:sectPr></w:body></w:document>`;
   const zip=new JSZip();
   zip.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
@@ -267,12 +268,12 @@ async function exportReport(){
  }catch(e){toast('Không xuất được báo cáo: '+e.message)}
 }
 async function deleteCompetitionData(){
- if(!confirm('XÓA DỮ LIỆU THI ĐUA? Thao tác sẽ xóa điểm các lớp, phiên chấm, lịch sử tuần/tháng/năm và dữ liệu legacy. Tài khoản, phân công và tiêu chí được giữ lại.'))return;
- if(prompt('Để xác nhận, nhập chính xác: XOA DU LIEU THI DUA')!=='XOA DU LIEU THI DUA')return toast('Đã hủy thao tác xóa.');
+ if(!confirm('Xóa toàn bộ dữ liệu thi đua?\n\nSẽ xóa điểm các lớp, phiếu chấm và lịch sử tuần, tháng, năm. Tài khoản, phân công và tiêu chí được giữ lại. Thao tác này không thể hoàn tác.'))return;
+ if(prompt('Để xác nhận, nhập chính xác: XOA DU LIEU THI DUA')!=='XOA DU LIEU THI DUA')return toast('Đã hủy xóa dữ liệu.');
  const b=$('#deleteCompetition');if(b)b.disabled=true;
  const{error}=await db.rpc('admin_reset_competition_data');
  if(error){if(b)b.disabled=false;return toast('Không thể xóa dữ liệu: '+error.message)}
- toast('Đã xóa dữ liệu thi đua; tài khoản, phân công và tiêu chí được giữ nguyên.');await load();
+ toast('Đã xóa dữ liệu thi đua. Tài khoản, phân công và tiêu chí được giữ nguyên.');await load();
 }
 async function runSystemCheck(){
  const b=$('#systemCheck');if(b)b.disabled=true;
@@ -284,7 +285,7 @@ async function runSystemCheck(){
   checks.push({label:'Quyền Tổng phụ trách',level:!roleResult.error&&roleResult.data==='tongphutrach'?'ok':'error',message:roleResult.error?roleResult.error.message:roleResult.data==='tongphutrach'?'Quyền hợp lệ.':'Tài khoản hiện tại không có quyền Tổng phụ trách.'});
   const remote=await db.from('school_state').select('revision').eq('id',1).maybeSingle();
   const revisionMatch=!remote.error&&remote.data&&Number(remote.data.revision)===Number(S?.revision);
-  checks.push({label:'Kết nối dữ liệu thi đua',level:remote.error||!remote.data?'error':revisionMatch?'ok':'warning',message:remote.error?remote.error.message:!remote.data?'Không tìm thấy dữ liệu trạng thái.':revisionMatch?'Đã đồng bộ phiên bản '+remote.data.revision+'.':'Dữ liệu trên máy chủ đã đổi; hãy tải lại trang.'});
+  checks.push({label:'Kết nối dữ liệu thi đua',level:remote.error||!remote.data?'error':revisionMatch?'ok':'warning',message:remote.error?remote.error.message:!remote.data?'Không tìm thấy dữ liệu trạng thái.':revisionMatch?'Đã đồng bộ phiên bản '+remote.data.revision+'.':'Dữ liệu trên máy chủ đã thay đổi. Vui lòng tải lại trang.'});
   const criteria=await db.from('criteria').select('id',{count:'exact',head:true});
   checks.push({label:'Tiêu chí chấm điểm',level:criteria.error||!criteria.count?'error':'ok',message:criteria.error?criteria.error.message:criteria.count?`Đọc được ${criteria.count} tiêu chí.`:'Chưa có tiêu chí chấm điểm.'});
   const validState=!!S&&CLASSES.every(c=>S.classes?.[c]&&Number.isFinite(Number(S.classes[c].total)))&&Array.isArray(S.sessions)&&Array.isArray(S.weeks)&&Array.isArray(S.months)&&Array.isArray(S.years)&&Array.isArray(S.monthQueue)&&!!S.activeWeek;
@@ -292,13 +293,13 @@ async function runSystemCheck(){
  }catch(e){checks.push({label:'Kiểm tra hệ thống',level:'error',message:e.message})}
  finally{if(b)b.disabled=false}
  const labels={ok:'OK',warning:'CẢNH BÁO',error:'LỖI'};
- modal('Kiểm tra lỗi hệ thống',`<p>Thời điểm kiểm tra: ${esc(new Date().toLocaleString('vi-VN'))}</p><ul>${checks.map(c=>`<li><b>${esc(c.label)} — ${labels[c.level]}:</b> ${esc(c.message)}</li>`).join('')}</ul>`);
+ modal('Kiểm tra hệ thống',`<p>Thời điểm kiểm tra: ${esc(new Date().toLocaleString('vi-VN'))}</p><ul>${checks.map(c=>`<li><b>${esc(c.label)} — ${labels[c.level]}:</b> ${esc(c.message)}</li>`).join('')}</ul>`);
 }
 function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return`${t.getUTCFullYear()}-W${String(Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)).padStart(2,'0')}`}
 const sum=a=>Object.fromEntries(CLASSES.map(c=>[c,a.reduce((t,x)=>t+x.scores[c],0)]));
 const two=n=>String(n).padStart(2,'0');
 async function closeWeek(){
- if(!confirm(`Chốt tuần ${S.activeWeek.number}? Điểm 12 lớp sẽ về 0.`))return;
+ if(!confirm(`Chốt tuần ${S.activeWeek.number}? Điểm của 12 lớp sẽ được lưu vào lịch sử và đặt lại về 0.`))return;
  const n=structuredClone(S),now=new Date(),w={id:n.activeWeek.id,number:n.activeWeek.number,iso:isoWeek(now),closedAt:now.toISOString(),closedBy:me.full_name,scores:scores(),sessions:n.sessions};
  n.weeks=[...n.weeks,w].slice(-35);n.meta.closedWeeksTotal++;
  n.monthQueue.push({number:w.number,iso:w.iso,scores:w.scores});
@@ -313,19 +314,19 @@ async function closeWeek(){
 }
 const lines=()=>[...crit.flatMap(k=>(draft[k.id]||[]).map(r=>({cid:k.id,name:k.name,pts:k.points,student:r.s.trim(),n:r.n}))),...custom.map(r=>({cid:null,name:r.name.trim(),pts:r.pts,student:r.s.trim(),n:r.n}))].filter(l=>Number(l.n)!==0||l.student||(l.cid===null&&l.name));
 function problem(a){
- if(!a.length)return'Phiếu đang trống';
- if(a.some(l=>!l.name||!Number.isInteger(l.n)||l.n<1||!Number.isInteger(l.pts)||!l.pts))return'Kiểm tra số lần (từ 1), tên mục và điểm (khác 0)';
+ if(!a.length)return'Phiếu chưa có nội dung';
+ if(a.some(l=>!l.name||!Number.isInteger(l.n)||l.n<1||!Number.isInteger(l.pts)||!l.pts))return'Vui lòng kiểm tra lại: số lần từ 1 trở lên, đã nhập tên nội dung và điểm khác 0';
  const over=crit.find(k=>k.max&&a.filter(l=>l.cid===k.id).reduce((t,l)=>t+l.n*l.pts,0)>k.max);
- return over?`“${over.name}” tối đa ${over.max} điểm`:'';
+ return over?`Nội dung “${over.name}” chỉ được tối đa ${over.max} điểm`:'';
 }
 function score(){
  if(!mine.length){tab='week';return week()}
  const inp=(i,j,f,v,label,type='text')=>`<input type="${type}" data-i="${i}" data-j="${j}" data-f="${f}" value="${esc(v)}" placeholder="${label}" aria-label="${label}">`;
  $('#view').innerHTML=`<div class="score"><div><div class="card">${me.role==='saodo'?esc(me.study_class)+' → ':''}<select id="cls" aria-label="Lớp được chấm">${opts(mine,cls)}</select> <input id="q" placeholder="Tìm tiêu chí" aria-label="Tìm tiêu chí"></div>
  ${crit.map(k=>`<div class="card k" data-name="${esc(fold(k.name))}"><b>${esc(k.name)}</b> <span class="${k.points<0?'neg':''}">${k.points>0?'+':''}${k.points}${k.max?` (tối đa ${k.max})`:''}</span>${(draft[k.id]||[]).map((r,j)=>`<div class="row">${inp(k.id,j,'s',r.s,'Tên học sinh')}${inp(k.id,j,'n',r.n,'Số lần','number')}<button data-del="${k.id}" data-j="${j}" aria-label="Xóa dòng">✕</button></div>`).join('')}<div class="row"><button data-add="${k.id}">Thêm học sinh</button></div></div>`).join('')}
- ${custom.map((r,j)=>`<div class="card"><div class="row">${inp('c',j,'name',r.name,'Tên lỗi hoặc thành tích')}${inp('c',j,'pts',r.pts,'Điểm (+/−)','number')}</div><div class="row">${inp('c',j,'s',r.s,'Tên học sinh')}${inp('c',j,'n',r.n,'Số lần','number')}<button data-del="c" data-j="${j}" aria-label="Xóa mục">✕</button></div></div>`).join('')}
- <button id="more">+ Thêm mục khác</button></div><aside class="card total"><div id="sum" aria-live="polite"></div><div class="row"><button id="save" class="pri">Lưu phiếu</button><button id="reset">Làm mới phiếu</button></div></aside></div>`;
- const total=()=>{const a=lines(),d=a.reduce((t,l)=>t+(l.n*l.pts||0),0),b=S.classes[cls].total;$('#sum').innerHTML=`Lớp <b>${cls}</b> · hiện tại ${b} · phiên ${d} · dự kiến <b>${b+d}</b>${a.length?'<br><small class="neg">Phiếu có thay đổi chưa lưu</small>':''}`};total();
+ ${custom.map((r,j)=>`<div class="card"><div class="row">${inp('c',j,'name',r.name,'Tên nội dung (lỗi hoặc thành tích)')}${inp('c',j,'pts',r.pts,'Điểm (+/−)','number')}</div><div class="row">${inp('c',j,'s',r.s,'Tên học sinh')}${inp('c',j,'n',r.n,'Số lần','number')}<button data-del="c" data-j="${j}" aria-label="Xóa nội dung">✕</button></div></div>`).join('')}
+ <button id="more">Thêm nội dung khác</button></div><aside class="card total"><div id="sum" aria-live="polite"></div><div class="row"><button id="save" class="pri">Lưu phiếu chấm</button><button id="reset">Làm lại phiếu</button></div></aside></div>`;
+ const total=()=>{const a=lines(),d=a.reduce((t,l)=>t+(l.n*l.pts||0),0),b=S.classes[cls].total;$('#sum').innerHTML=`Lớp <b>${cls}</b> · hiện có ${b} · phiếu này ${d} · sau khi lưu <b>${b+d}</b>${a.length?'<br><small class="neg">Phiếu chưa được lưu</small>':''}`};total();
  $('#cls').onchange=e=>{cls=e.target.value;total()};
  $('#q').oninput=e=>document.querySelectorAll('.k').forEach(c=>c.hidden=!c.dataset.name.includes(fold(e.target.value)));
  $('#view').oninput=e=>{const{i,j,f}=e.target.dataset;if(!f)return;(i==='c'?custom:draft[i])[j][f]=f==='n'||f==='pts'?Number(e.target.value):e.target.value;total()};
@@ -333,19 +334,19 @@ function score(){
  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{(draft[b.dataset.add]??=[]).push({s:'',n:1});redraw()});
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{(b.dataset.del==='c'?custom:draft[b.dataset.del]).splice(+b.dataset.j,1);redraw()});
  $('#more').onclick=()=>{custom.push({name:'',pts:-5,s:'',n:1});redraw()};
- $('#reset').onclick=()=>{if(confirm('Xóa phiếu đang nhập?')){draft={};custom=[];redraw()}};
+ $('#reset').onclick=()=>{if(confirm('Xóa toàn bộ nội dung đang nhập?')){draft={};custom=[];redraw()}};
  $('#save').onclick=async e=>{
   const a=lines(),err=problem(a);if(err)return toast(err);
-  const d=a.reduce((t,l)=>t+l.n*l.pts,0);if(!confirm(`Lưu phiếu lớp ${cls}: ${d} điểm?`))return;
+  const d=a.reduce((t,l)=>t+l.n*l.pts,0);if(!confirm(`Lưu phiếu chấm lớp ${cls} (${d} điểm)?`))return;
   e.target.disabled=true;
   const n=structuredClone(S),before=n.classes[cls].total;
   n.sessions.push({id:crypto.randomUUID(),week:n.activeWeek.id,class:cls,at:new Date().toISOString(),delta:d,before,after:before+d,lines:a,by:{id:me.id,email:me.email,name:me.full_name,role:me.role}});
   n.classes[cls].total=before+d;
-  if(await save(n)){draft={};custom=[];toast('Đã lưu phiếu');render()}else e.target.disabled=false;
+  if(await save(n)){draft={};custom=[];toast('Đã lưu phiếu chấm');render()}else e.target.disabled=false;
  };
 }
 function tools(){
-		 $('#view').innerHTML=`<div class="card">${admin()?'<div class="row"><button id="bak">Sao lưu JSON</button><button id="report">Xuất báo cáo Word</button><button id="deleteCompetition" class="danger">Xóa dữ liệu thi đua</button><button id="systemCheck">Kiểm tra lỗi hệ thống</button><button id="showRoleAccounts" type="button" class="pri" aria-controls="roleAccountsPanel" aria-expanded="false">Quản lý tài khoản</button></div><div id="roleAccountsPanel" hidden><p id="roleAccountsStatus">Nhấn nút để tải danh sách tài khoản.</p><div id="roleAccounts"></div></div>':'Chỉ Tổng phụ trách dùng được các tiện ích quản trị.'}</div>`;
+		 $('#view').innerHTML=`<div class="card">${admin()?'<div class="row"><button id="bak">Sao lưu dữ liệu</button><button id="report">Xuất báo cáo Word</button><button id="deleteCompetition" class="danger">Xóa dữ liệu thi đua</button><button id="systemCheck">Kiểm tra hệ thống</button><button id="showRoleAccounts" type="button" class="pri" aria-controls="roleAccountsPanel" aria-expanded="false">Quản lý tài khoản</button></div><div id="roleAccountsPanel" hidden><p id="roleAccountsStatus">Đang tải danh sách tài khoản…</p><div id="roleAccounts"></div></div>':'Chức năng này chỉ dành cho Tổng phụ trách.'}</div>`;
 		 if(!admin())return;
 		 $('#bak').onclick=()=>download('saodo-backup.json',JSON.stringify({format:'PHUOCAN_SAODO_BACKUP',schemaVersion:4,exportedAt:new Date().toISOString(),data:S}),'application/json');
 		 $('#report').onclick=exportReport;
@@ -366,23 +367,23 @@ async function loadRoleAccounts(){
  if(!Array.isArray(data)||!data.length){status.textContent='Chưa có tài khoản.';box.innerHTML='';return true}
  status.textContent=`Có ${data.length} tài khoản`;
  const rows=data.slice().sort((x,y)=>(ROLES[x.role]||x.role||'').localeCompare(ROLES[y.role]||y.role||'','vi'));
- box.innerHTML=`<div class="row"><input id="accQ" placeholder="Tìm theo tên hoặc email" aria-label="Tìm tài khoản"></div><div class="scroll"><table><thead><tr><th>Họ tên</th><th>Email</th><th>Chức vụ</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows.map((u,i)=>`<tr data-s="${esc(fold(u.full_name+' '+u.email))}"><td>${esc(u.full_name)}</td><td>${esc(u.email)}</td><td>${esc(ROLES[u.role]||u.role)}</td><td>${esc(u.status)}</td><td><div class="row" style="justify-content:center;margin:0"><button data-act="pw" data-i="${i}">Đặt mật khẩu</button>${u.role==='gvcn'?`<button data-act="cls" data-i="${i}">Gán lớp</button>`:''}<button class="danger" data-act="rm" data-i="${i}" ${u.email===me.email?'disabled title="Không thể xóa chính mình"':''}>Xóa</button></div></td></tr>`).join('')}</tbody></table></div>`;
+ box.innerHTML=`<div class="row"><input id="accQ" placeholder="Tìm theo tên hoặc email" aria-label="Tìm tài khoản"></div><div class="scroll"><table><thead><tr><th>Họ tên</th><th>Email</th><th>Chức vụ</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows.map((u,i)=>`<tr data-s="${esc(fold(u.full_name+' '+u.email))}"><td>${esc(u.full_name)}</td><td>${esc(u.email)}</td><td>${esc(ROLES[u.role]||u.role)}</td><td>${esc(STATUS[u.status]||u.status)}</td><td><div class="row" style="justify-content:center;margin:0"><button data-act="pw" data-i="${i}">Đặt lại mật khẩu</button>${u.role==='gvcn'?`<button data-act="cls" data-i="${i}">Gán lớp</button>`:''}<button class="danger" data-act="rm" data-i="${i}" ${u.email===me.email?'disabled title="Không thể xóa chính mình"':''}>Xóa</button></div></td></tr>`).join('')}</tbody></table></div>`;
  $('#accQ').oninput=e=>box.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.dataset.s.includes(fold(e.target.value)));
  box.onclick=e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;const u=rows[+b.dataset.i];({pw:resetPassword,cls:setStudyClass,rm:removeAccount})[b.dataset.act](u)};
  return true;
 }
 function resetPassword(u){
  const gen=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>'abcdefghjkmnpqrstuvwxyz23456789'[n%31]).join('');
- modal('Đặt mật khẩu mới',`<p>Tài khoản: <b>${esc(u.full_name)}</b> · ${esc(u.email)}</p><p class="hint">Mật khẩu được mã hóa một chiều nên không ai xem lại được mật khẩu cũ. Hãy đặt mật khẩu mới rồi gửi cho người dùng.</p><div class="row"><input id="npw" value="${gen()}" aria-label="Mật khẩu mới"><button type="button" id="rnd">Tạo ngẫu nhiên</button></div><div class="row"><button id="savepw" class="pri">Lưu mật khẩu mới</button></div><p id="pwres"></p>`);
+ modal('Đặt lại mật khẩu',`<p>Tài khoản: <b>${esc(u.full_name)}</b> · ${esc(u.email)}</p><p class="hint">Mật khẩu cũ được mã hóa nên không thể xem lại. Hãy đặt mật khẩu mới và gửi cho người dùng.</p><div class="row"><input id="npw" value="${gen()}" aria-label="Mật khẩu mới"><button type="button" id="rnd">Tạo ngẫu nhiên</button></div><div class="row"><button id="savepw" class="pri">Lưu mật khẩu mới</button></div><p id="pwres"></p>`);
  $('#rnd').onclick=()=>{$('#npw').value=gen()};
- $('#savepw').onclick=async e=>{const b=e.currentTarget,pw=$('#npw').value.trim();if(pw.length<6)return toast('Mật khẩu tối thiểu 6 ký tự');b.disabled=true;const{error}=await db.rpc('admin_set_user_password',{p_email:u.email,p_password:pw});b.disabled=false;if(error)return toast('Không đổi được mật khẩu: '+error.message);$('#pwres').innerHTML=`Đã đổi thành công. Mật khẩu mới: <b>${esc(pw)}</b> — hãy gửi cho người dùng.`};
+ $('#savepw').onclick=async e=>{const b=e.currentTarget,pw=$('#npw').value.trim();if(pw.length<6)return toast('Mật khẩu tối thiểu 6 ký tự');b.disabled=true;const{error}=await db.rpc('admin_set_user_password',{p_email:u.email,p_password:pw});b.disabled=false;if(error)return toast('Không đổi được mật khẩu: '+error.message);$('#pwres').innerHTML=`Đã đặt lại mật khẩu. Mật khẩu mới: <b>${esc(pw)}</b><br>Hãy gửi cho người dùng và nhắc họ đổi mật khẩu sau khi đăng nhập.`};
 }
 function setStudyClass(u){
- modal('Gán lớp chủ nhiệm',`<p>GVCN: <b>${esc(u.full_name)}</b> · ${esc(u.email)}</p><p class="hint">GVCN chỉ xem được dữ liệu của lớp này.</p><div class="row"><select id="gc" aria-label="Lớp chủ nhiệm">${opts(CLASSES,u.study_class)}</select><button id="gok" class="pri">Lưu lớp</button></div>`);
+ modal('Gán lớp chủ nhiệm',`<p>GVCN: <b>${esc(u.full_name)}</b> · ${esc(u.email)}</p><p class="hint">GVCN chỉ xem được dữ liệu của lớp chủ nhiệm.</p><div class="row"><select id="gc" aria-label="Lớp chủ nhiệm">${opts(CLASSES,u.study_class)}</select><button id="gok" class="pri">Lưu lớp</button></div>`);
  $('#gok').onclick=async e=>{const b=e.currentTarget;b.disabled=true;const{error}=await db.rpc('admin_set_study_class',{p_email:u.email,p_class:$('#gc').value});b.disabled=false;if(error)return toast(error.message);$('#dlg').close();toast('Đã gán lớp '+$('#gc').value+' cho '+u.full_name);loadRoleAccounts()};
 }
 async function removeAccount(u){
- if(!confirm(`Xóa vĩnh viễn tài khoản ${u.full_name} (${u.email})?\nNgười này sẽ không đăng nhập được nữa và không thể khôi phục.`))return;
+ if(!confirm(`Xóa tài khoản ${u.full_name} (${u.email})?\nTài khoản sẽ bị xóa vĩnh viễn và không thể khôi phục.`))return;
  const{error}=await db.rpc('admin_delete_user',{p_email:u.email});
  if(error)return toast('Không xóa được: '+error.message);
  toast('Đã xóa tài khoản '+u.email);await loadRoleAccounts();
