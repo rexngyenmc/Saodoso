@@ -1,266 +1,122 @@
-<!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SAO ĐỎ SỐ – Liên đội Phước An</title>
-<style>
-:root{--bg:#f3f5f2;--card:#fff;--text:#202b26;--muted:#69766e;--primary:#27664d;--primary2:#1f533e;--border:#dfe5df;--shadow:0 2px 10px rgba(27,47,36,.055)}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font:15px Inter,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}.hidden{display:none!important}:focus-visible{outline:3px solid rgba(48,119,81,.32);outline-offset:2px}
-#app{max-width:1440px;margin:auto;padding:24px 28px 40px}
-header{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:17px 19px;margin:0 0 8px;background:#fff;color:#202b26;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}header b{margin-right:auto;font-size:19px;line-height:1.25;letter-spacing:-.02em;color:#1f3027}header span{color:#536258;font-size:12px;padding:7px 4px}
-nav{display:flex;gap:4px;width:100%;margin:0 0 18px;padding:10px 12px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
-button,input,select{padding:9px 12px;border:1px solid #d9e1da;border-radius:8px;background:#fff;color:#26332a;max-width:100%}button{font-size:13px;font-weight:650;transition:background-color .15s,border-color .15s,color .15s}button:hover{background:#f0f4f0}.pri{background:var(--primary)!important;border-color:var(--primary)!important;color:#fff!important}.pri:hover{background:var(--primary2)!important}.danger{color:#a23434;border-color:#e4c4c3;background:#fff9f8}.danger:hover{background:#ffeded}
-main{max-width:none;margin:auto;padding:0}.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:21px;margin-bottom:16px;box-shadow:var(--shadow)}.auth{max-width:440px;margin:40px auto;padding:34px}.auth h2{font-size:22px;color:#1e3026}.auth input,.auth select,.auth button{width:100%;margin-top:8px}
-#app.auth-screen{min-height:1a00vh;max-width:none;margin:0;padding:22px;display:flex;align-items:center;justify-content:center}
-.auth-box{width:min(430px,100%);margin:0;padding:32px;background:#fff;border:1px solid #dfe6df;border-radius:14px;box-shadow:0 16px 45px rgba(32,54,41,.10)}
-.auth-logo{display:grid;place-items:center;width:52px;height:52px;margin:0 0 18px;border-radius:12px;background:#e7f0e9;color:#27664d;font-size:16px;font-weight:800;letter-spacing:.06em}
-.auth-box h2{font-size:22px;line-height:1.25;letter-spacing:-.025em;margin:0 0 7px;color:#1e3026}.auth-box .auth-subtitle{margin:0 0 14px;color:#68756d}.auth-box label{display:block;margin-top:12px;color:#35443b;font-weight:600;font-size:13px}.auth-box input,.auth-box select{width:100%;background:#fff;color:#202b26;border:1px solid #d7dfd8;border-radius:8px;padding:11px 12px;margin-top:6px}.auth-box button{width:100%;margin-top:9px}.auth-box .auth-register{margin:0 0 10px;background:#e2efe6;color:#245a3f;border:1px solid #d3e6d9}.auth-box .auth-register:hover{background:#d6e9dc}.auth-box .auth-primary{margin-top:18px;background:#e2efe6;color:#245a3f;border:1px solid #d3e6d9}.auth-box .auth-primary:hover{background:#d6e9dc}.auth-box .auth-forgot{width:auto;margin:8px 0 0;padding:7px 10px;background:#fff;color:#43534a;border:1px solid #dce3dd}.auth-password-row{display:flex;gap:7px;align-items:center}.auth-password-row input{flex:1;min-width:0}.auth-password-row button{width:auto;white-space:nowrap;padding:8px 11px}.auth-footnote{font-size:12px;color:#748078;line-height:1.55;margin:50px 0 10px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.stats .card{padding:17px 18px;font-size:12px;color:#69766e}.stats b{display:block;font-size:25px;line-height:1.2;margin-top:5px;color:#213a2c;overflow-wrap:anywhere}
-.scroll{overflow:auto;max-width:100%;border:1px solid #e1e7e1;border-radius:9px;background:#fff}table{width:100%;border-collapse:collapse;min-width:520px}td,th{padding:10px 12px;border:0;border-bottom:1px solid #e8ece8;text-align:center}th{background:#f4f6f3;color:#546259;font-size:11px;font-weight:700;letter-spacing:.045em;text-transform:uppercase;white-space:nowrap;position:sticky;top:0;z-index:1}td{font-size:13px;color:#344139}tr.top td{background:#f0f5ef;font-weight:700}tbody tr:last-child td{border-bottom:0}tr:hover td{background:#f7f9f6}.neg{color:#b64b45;font-weight:700}
-.score{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}.total{position:sticky;top:18px;align-self:start;background:#f8faf7;padding:19px}.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:0}.row input[type=number]{flex:0 0 82px}.k{background:#fff}.k>b{color:#35453b}.total #sum{line-height:1.7;color:#344139}#sum>b{color:#27664d}
-dialog{border:1px solid var(--border);border-radius:13px;width:min(900px,calc(100% - 32px));max-height:90vh;padding:22px;box-shadow:0 20px 55px rgba(20,35,25,.18)}dialog::backdrop{background:rgba(24,36,28,.48);backdrop-filter:blur(2px)}details{padding:10px 0;border-bottom:1px solid #e8ece8}summary{cursor:pointer;color:#344139}#toast{position:fixed;right:18px;bottom:18px;left:auto;top:auto;transform:none;background:#fff;color:#304238;border:1px solid #dce4dc;padding:12px 14px;border-radius:9px;z-index:10000;box-shadow:0 8px 25px rgba(30,47,36,.12);max-width:min(420px,calc(100vw - 36px))}#toast:empty{display:none}
-@media(max-width:1000px){#app{padding:16px}.score{grid-template-columns:1fr;gap:12px}.total{position:static}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}#app{padding:10px}header{padding:12px 14px;gap:8px;align-items:center}header b{flex:1 1 100%;font-size:17px}header span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav{position:fixed;left:0;right:0;bottom:0;z-index:3000;width:auto;margin:0;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#fff;border:0;border-top:1px solid #dfe5df;border-radius:0;box-shadow:0 -4px 16px rgba(27,47,36,.10)}nav button{flex:1 1 0;min-width:0;min-height:46px;padding:6px 2px;font-size:12px;line-height:1.25;border-radius:10px;text-align:center}main{padding-bottom:0}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:14px}.auth{padding:26px 22px}#app.auth-screen{padding:18px}.auth-box{padding:28px 22px}.auth-box input,.auth-box select,input,select{font-size:16px}.score{display:block;padding-bottom:120px}.total{position:fixed;left:8px;right:8px;top:auto;bottom:calc(64px + env(safe-area-inset-bottom));z-index:2500;margin:0;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 -4px 18px rgba(0,0,0,.14)}.total #sum{flex:1;font-size:12px}.total .row{margin:0}.total .row button{padding:8px}.scroll{border-radius:8px}table{min-width:520px}td,th{padding:8px 9px}dialog{width:100%;height:100%;max-width:100%;max-height:100%;margin:0;border-radius:0;padding:16px 14px calc(24px + env(safe-area-inset-bottom))}#toast{left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:none}}
-@media(max-width:420px){.stats{gap:8px}.stats .card{padding:11px}.stats b{font-size:19px}#app{padding-left:8px;padding-right:8px}.total .row{gap:4px}.total .row button{padding:7px;font-size:12px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-</style></head><body>
-<div id="app"></div><dialog id="dlg" aria-label="Hộp thoại"></dialog><div id="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<!-- ===== NÂNG CẤP GIAO DIỆN SAO ĐỎ SỐ =====
+ Cách dùng: dán TOÀN BỘ khối này vào index.html, ngay TRƯỚC thẻ </head>
+ (sau thẻ </style> cũ). Không đụng tới logic Supabase.
+ Ngoài ra sửa lỗi gõ nhầm trong CSS cũ:  min-height:1a00vh  →  min-height:100vh -->
+<style id="ui-upgrade">
+:root{
+  --bg:#eef2ee;--text:#1d2a23;--muted:#66746b;
+  --primary:#1f6b4f;--primary2:#17533d;--accent:#c8362b;
+  --border:#dbe3dc;--ring:rgba(31,107,79,.28);
+  --shadow:0 1px 2px rgba(22,44,32,.05),0 4px 14px rgba(22,44,32,.05);
+  --shadow-up:0 2px 4px rgba(22,44,32,.06),0 10px 26px rgba(22,44,32,.10);
+  --ease:cubic-bezier(.22,.8,.3,1);
+}
+html,body{font-family:"Be Vietnam Pro",Inter,"Segoe UI",system-ui,Arial,sans-serif;-webkit-font-smoothing:antialiased;
+  background:linear-gradient(180deg,#e9efe9 0,#f2f5f2 260px,#f2f5f2 100%) fixed}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+
+/* Khung trên cùng */
+header{position:relative;border-radius:14px;padding:16px 20px;border:1px solid var(--border);overflow:hidden}
+header::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--accent),#e0574a)}
+header b{padding-left:8px;font-size:20px;letter-spacing:-.025em}
+header span{background:#f1f5f1;border:1px solid var(--border);border-radius:999px;padding:6px 12px;color:#41524a;font-weight:600}
+
+/* Thanh tab */
+nav{gap:6px;padding:8px;border-radius:14px;position:sticky;top:10px;z-index:50;backdrop-filter:saturate(1.4) blur(8px);background:rgba(255,255,255,.92)}
+nav button{flex:1;border:0;background:transparent;color:#4a5b52;border-radius:9px;padding:10px 14px;font-weight:650;position:relative}
+nav button:hover{background:#eef3ee;color:#1d2a23}
+nav button.pri{background:var(--primary)!important;color:#fff!important;box-shadow:0 4px 12px rgba(31,107,79,.28)}
+
+/* Nút bấm: nhấn lún, nổi nhẹ khi rê chuột */
+button{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  transition:transform .12s var(--ease),box-shadow .2s var(--ease),background-color .18s,border-color .18s,color .18s}
+button:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(22,44,32,.12)}
+button:not(:disabled):active{transform:translateY(0) scale(.96);box-shadow:none}
+nav button:not(:disabled):hover{box-shadow:none}
+.pri{box-shadow:0 2px 8px rgba(31,107,79,.25)}
+.danger:not(:disabled):hover{background:#ffe8e6;border-color:#d99a96}
+button:disabled{filter:grayscale(.4)}
+
+/* Hiệu ứng gợn sóng (ripple) khi bấm */
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.22;transform:scale(0);
+  animation:ripple .55s var(--ease) forwards}
+.pri .ripple,.pri>.ripple{background:#fff;opacity:.35}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+
+/* Ô nhập liệu */
+input,select{border-color:#d3ddd5;border-radius:9px;transition:border-color .18s,box-shadow .18s,background-color .18s}
+input:hover,select:hover{border-color:#b8c8bc}
+input:focus,select:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 4px var(--ring)}
+
+/* Thẻ & thống kê */
+.card{border-radius:14px;transition:box-shadow .25s var(--ease),border-color .25s,transform .25s var(--ease)}
+.stats .card{position:relative;overflow:hidden}
+.stats .card::after{content:"";position:absolute;left:0;top:0;width:100%;height:3px;background:linear-gradient(90deg,var(--primary),#6fb08f);transform:scaleX(.18);transform-origin:left;transition:transform .45s var(--ease)}
+.stats .card:hover{box-shadow:var(--shadow-up);transform:translateY(-2px)}
+.stats .card:hover::after{transform:scaleX(1)}
+.stats b{font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.k{transition:box-shadow .2s var(--ease),border-color .2s}
+.k:focus-within{border-color:#9cc3ae;box-shadow:0 0 0 3px rgba(31,107,79,.10)}
+
+/* Bảng xếp hạng */
+.scroll{border-radius:12px}
+th{background:#f1f5f1;border-bottom:1px solid var(--border)}
+tbody tr,table tr[data-c]{transition:background-color .15s}
+tr[data-c]{cursor:default}
+tr[data-c]:hover td{background:#f3f8f4}
+tr[data-c]:active td{background:#e6f0e9}
+tr.top td{background:linear-gradient(90deg,#fff6e0,#fffaf0);color:#6b4a00}
+tr.top:hover td{background:linear-gradient(90deg,#ffefc7,#fff6e0)}
+tr.top td:first-child{font-weight:800}
+tr.top td:first-child::before{content:"★ ";color:#d99a00}
+td{font-variant-numeric:tabular-nums}
+
+/* Phiếu chấm */
+.total{border-radius:14px;border:1px solid #cfe0d4;background:linear-gradient(180deg,#f7fbf8,#eef5f0)}
+.total #sum b{font-size:18px}
+details{border-radius:8px;transition:background-color .15s}
+details[open]{background:#fafcfa}
+summary{padding:2px 4px;border-radius:6px;transition:background-color .15s}
+summary:hover{background:#eff4f0}
+details[open]>*:not(summary){animation:fadeDown .25s var(--ease)}
+
+/* Hộp thoại & thông báo */
+dialog[open]{animation:dlgIn .26s var(--ease)}
+dialog[open]::backdrop{animation:fadeIn .26s ease}
+#toast:not(:empty){animation:toastIn .32s var(--ease);border-left:4px solid var(--primary)}
+
+/* Chuyển tab / vẽ lại giao diện: hiện mềm một lần */
+#view{animation:viewIn .28s var(--ease)}
+.auth-box{animation:viewIn .4s var(--ease)}
+.auth-box .auth-primary,.auth-box .auth-register{font-weight:700}
+.auth-box .auth-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.auth-box .auth-primary:hover{background:var(--primary2)}
+.auth-logo{background:linear-gradient(135deg,var(--accent),#e0574a);color:#fff;box-shadow:0 8px 20px rgba(200,54,43,.28)}
+
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes dlgIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+
+@media(max-width:700px){
+  nav{position:fixed;top:auto;border-radius:0;backdrop-filter:none;background:#fff}
+  nav button{border-radius:10px}
+  header::before{width:4px}
+  dialog[open]{animation:dlgInMobile .28s var(--ease)}
+  @keyframes dlgInMobile{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.ripple{display:none}#view,.auth-box,dialog[open],#toast:not(:empty){animation:none!important}button:hover,.stats .card:hover{transform:none!important}}
+</style>
 <script>
-"use strict";
-const SUPABASE_URL="https://lshiikhemxmhonjawzlx.supabase.co", SUPABASE_ANON_KEY="sb_publishable_cPEg0M58RBGhSxr0gMOQ2A_bpGjB6W8"; // Publishable key, được phép để ở trình duyệt
-const CLASSES=['6','7','8','9'].flatMap(g=>['A','B','C'].map(c=>g+c));
-const ROLES={saodo:'Sao Đỏ',gvcn:'GVCN',hieutruong:'Hiệu trưởng',tongphutrach:'Tổng phụ trách'};
-const $=q=>document.querySelector(q);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const fold=v=>v.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
-const toast=m=>{$('#toast').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').textContent='',4000)};
-const opts=(a,sel)=>a.map(c=>`<option ${c===sel?'selected':''}>${c}</option>`).join('');
-let db,me,S,crit=[],mine=[],tab='week',cls='',draft={},custom=[],busy=false,pick={},channel;
-const admin=()=>me.role==='tongphutrach';
-
-function auth(mode='in',msg=''){
- const up=mode==='up';$('#app').classList.add('auth-screen');
- $('#app').innerHTML=`<form class="auth-box" id="f"><div class="auth-logo" aria-hidden="true">PA</div><h2>SAO ĐỎ PHƯỚC AN</h2><p class="auth-subtitle">${up?'Tạo tài khoản để sử dụng hệ thống.':'Đăng nhập bằng tài khoản Supabase của bạn.'}</p>
- <button type="button" id="sw" class="auth-register">${up?'Đã có tài khoản? Đăng nhập':'Tạo tài khoản'}</button>
- ${up?`<label for="authName">Họ và tên</label><input id="authName" name="name" placeholder="Nhập họ và tên" aria-label="Họ và tên" minlength="2" maxlength="80" required><label for="authClass">Lớp đang học</label><select id="authClass" name="cls" aria-label="Lớp đang học" required><option value="">Chọn lớp đang học</option>${CLASSES.map(c=>`<option>${c}</option>`).join('')}</select><label for="authRole">Chức vụ</label><select id="authRole" name="role" aria-label="Chức vụ" required><option value="saodo">Sao Đỏ</option><option value="gvcn">GVCN</option><option value="tongphutrach">Tổng phụ trách</option></select>`:''}
- <label for="authEmail">Email</label><input id="authEmail" name="email" type="email" placeholder="Nhập email đăng nhập" aria-label="Email" required>
- <label for="authPassword">Mật khẩu${up?' (tối thiểu 6 ký tự)':''}</label><div class="auth-password-row"><input id="authPassword" name="pw" type="password" placeholder="Nhập mật khẩu" aria-label="Mật khẩu" minlength="6" required><button type="button" id="eye">Hiện</button></div>
- ${up?'<label for="authPassword2">Nhập lại mật khẩu</label><input id="authPassword2" name="pw2" type="password" placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu" required>':'<button type="button" id="forgot" class="auth-forgot">Quên mật khẩu?</button>'}
- <p class="neg" role="alert">${esc(msg)}</p><button class="auth-primary">${up?'Tạo tài khoản':'Đăng nhập'}</button><p class="auth-footnote">Xác thực và dữ liệu thi đua được đồng bộ trực tuyến qua hệ thống. Vui lòng bảo mật thông tin đăng nhập.</p></form>`;
- const f=$('#f');
- $('#eye').onclick=e=>{const show=f.pw.type==='password';f.querySelectorAll('[name^=pw]').forEach(i=>i.type=show?'text':'password');e.target.textContent=show?'Ẩn':'Hiện'};
- $('#sw').onclick=()=>auth(up?'in':'up');
- if(!up)$('#forgot').onclick=async()=>{if(!f.email.reportValidity())return;const{error}=await db.auth.resetPasswordForEmail(f.email.value,{redirectTo:location.href});toast(error?error.message:'Đã gửi email đặt lại mật khẩu')};
- f.onsubmit=async e=>{e.preventDefault();const email=f.email.value,password=f.pw.value;
-  if(up&&password!==f.pw2.value)return toast('Mật khẩu nhập lại không khớp');
-	  const{data,error}=up?await db.auth.signUp({email,password,options:{data:{full_name:f.elements.name.value.trim(),study_class:f.cls.value,requested_role:f.elements.role.value},emailRedirectTo:location.href}}):await db.auth.signInWithPassword({email,password});
-  if(error)return toast(error.message);
-  if(data.session)enter(data.session.user);else auth('in','Hãy mở email để xác minh tài khoản.')};
-}
-async function enter(u){
- const[p,sp]=await Promise.all([db.from('saodo_profiles').select('*').eq('id',u.id).maybeSingle(),db.rpc('my_role')]);
- const bad=p.error||sp.error?'Không tải được hồ sơ':!p.data?'Tài khoản thiếu hồ sơ':p.data.status!=='active'?'Tài khoản đang bị khóa':!ROLES[sp.data]?'Vai trò không hợp lệ':'';
- if(bad){await db.auth.signOut();return auth('in',bad)}
- me={...p.data,email:u.email,role:sp.data};
- const[k,a]=await Promise.all([db.from('criteria').select('*').order('id'),db.from('class_assignments').select('class_name').eq('user_id',u.id)]);
- crit=k.data||[];mine=admin()?CLASSES:me.role==='saodo'?(a.data||[]).map(x=>x.class_name).sort():[];cls=mine[0]||'';
- await load();
- channel=db.channel('s').on('postgres_changes',{event:'UPDATE',schema:'public',table:'school_state'},p=>{if(S&&p.new.revision>S.revision&&!busy)load()}).subscribe();
-}
-async function load(){
- const{data,error}=await db.from('school_state').select('state,revision').eq('id',1).single();
- if(error)return toast('Không tải được dữ liệu: '+error.message);
- S={...data.state,revision:data.revision};render();
-}
-async function save(next){
- if(busy)return false;busy=true;
- const{data,error}=await db.rpc('save_school_state',{p_state:next,p_expected_revision:S.revision});
- busy=false;
- if(error){toast(error.message);await load();return false}
- S={...next,revision:data};return true;
-}
-
-const scores=()=>Object.fromEntries(CLASSES.map(c=>[c,S.classes[c].total]));
-const ranked=sc=>CLASSES.map(c=>[c,sc[c]||0]).sort((a,b)=>b[1]-a[1]);
-const rankTable=(sc,n,detail)=>`<div class="scroll"><table><tr><th>Hạng</th><th>Lớp</th><th>Điểm</th>${detail?'<th>Số phiên</th><th></th>':''}</tr>${ranked(sc).map(([c,v],i)=>`<tr class="${i?'':'top'}" data-c="${c}"><td>${i+1}</td><td>${c}</td><td class="${v<0?'neg':''}">${v}</td>${detail?`<td>${n.filter(s=>s.class===c).length}</td><td><button data-detail="${c}">Chi tiết</button></td>`:''}</tr>`).join('')}</table></div>`;
-const periodName=p=>p.label||`Tuần ${p.number} · ${p.iso}`;
-
-function render(){
- $('#app').classList.remove('auth-screen');
- const top=ranked(scores())[0],T={week:'Tuần',month:'Tháng',year:'Năm',score:'Chấm điểm',tools:'Tiện ích'};
- $('#app').innerHTML=`<header><b>SAO ĐỎ SỐ</b><span>${esc(me.full_name)} · ${ROLES[me.role]}</span>${admin()?'<button id="assign">Phân công Sao Đỏ</button>':''}<button id="out">Đăng xuất</button></header>
- <nav aria-label="Menu">${Object.entries(T).map(([k,v])=>`<button data-tab="${k}" class="${k===tab?'pri':''}" ${k==='score'&&!mine.length?'disabled':''}>${v}</button>`).join('')}</nav>
- <main>${me.role==='saodo'&&!mine.length?'<p class="card">Bạn chưa được phân công lớp. Hãy liên hệ Tổng phụ trách.</p>':''}
- <div class="stats">${[['Dẫn đầu tuần',`${top[0]}: ${top[1]}`],['Phiên chấm tuần này',S.sessions.length],['Kỳ tháng',`${S.monthQueue.length}/4 · đã chốt ${S.meta.monthsCreatedTotal}`],['Lớp theo dõi',12]].map(([a,b])=>`<div class="card">${a}<b>${b}</b></div>`).join('')}</div><section id="view"></section></main>`;
- $('#out').onclick=async()=>{await db.removeChannel(channel);await db.auth.signOut();S=me=null;draft={};custom=[];auth()};
- document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
- if(admin())$('#assign').onclick=assign;
- ({week,month:()=>period('months'),year:()=>period('years'),score,tools})[tab]();
-}
-function week(){
- $('#view').innerHTML=`<div class="card"><div class="row"><input id="q" placeholder="Tìm lớp" aria-label="Tìm lớp">${me.role!=='saodo'?'<button id="csv">Xuất CSV</button>':''}<button id="hist">Lịch sử tuần</button>${admin()?'<button id="close" class="pri">Chốt tuần</button>':''}</div>${rankTable(scores(),S.sessions,true)}</div>`;
- $('#q').oninput=e=>document.querySelectorAll('tr[data-c]').forEach(r=>r.hidden=!fold(r.dataset.c).includes(fold(e.target.value)));
- document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>modal('Lớp '+b.dataset.detail,sessions(S.sessions.filter(s=>s.class===b.dataset.detail))));
- $('#hist').onclick=()=>modal('Lịch sử tuần',S.weeks.slice().reverse().map(w=>`<details><summary>${esc(periodName(w))} · ${esc(w.closedBy)} · ${new Date(w.closedAt).toLocaleString('vi')}</summary>${rankTable(w.scores)}${sessions(w.sessions)}</details>`).join('')||'Chưa chốt tuần nào.');
- if($('#csv'))$('#csv').onclick=()=>csv('tuan',scores());
- if(admin())$('#close').onclick=closeWeek;
-}
-const sessions=a=>a.slice().reverse().map(s=>`<details><summary>${new Date(s.at).toLocaleString('vi')} · ${s.class} · ${esc(s.by.name)} · ${s.before} → ${s.after} (${s.delta})</summary><ul>${s.lines.map(l=>`<li>${esc(l.name)} · ${esc(l.student)} × ${l.n}: ${l.n*l.pts}</li>`).join('')}</ul></details>`).join('')||'<p>Chưa có phiên chấm.</p>';
-function modal(title,html){const d=$('#dlg');d.innerHTML=`<div class="row"><h3 style="margin:0 auto 0 0">${esc(title)}</h3><button id="x">Đóng</button></div>${html}`;$('#x').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.showModal()}
-function period(key){
- const list=S[key],p=list.find(x=>x.label===pick[key])||list.at(-1);
- if(!p){$('#view').innerHTML=`<p class="card">${key==='months'?'Cần chốt đủ 4 tuần để có kỳ tháng.':'Cần đủ 12 kỳ tháng để có kỳ năm.'}</p>`;return}
- $('#view').innerHTML=`<div class="card"><select id="per" aria-label="Chọn kỳ">${opts(list.map(x=>x.label),p.label)}</select> ${me.role!=='saodo'?'<button id="csv">Xuất CSV</button>':''}${rankTable(p.scores)}<h4>Các kỳ thành phần</h4>${p.parts.map(w=>`<details><summary>${esc(periodName(w))}</summary>${rankTable(w.scores)}</details>`).join('')}</div>`;
- $('#per').onchange=e=>{pick[key]=e.target.value;render()};
- if($('#csv'))$('#csv').onclick=()=>csv(p.label,p.scores);
-}
-function csv(name,sc){
- const cell=v=>{v=String(v);if(/^[=+@\t\r]|^-(?!\d+$)/.test(v))v="'"+v;return`"${v.replace(/"/g,'""')}"`};
- download(`saodo-${name}.csv`,'\ufeff'+[['Hạng','Lớp','Điểm'],...ranked(sc).map((r,i)=>[i+1,...r])].map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv');
-}
-function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function downloadBlob(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-const xmlEsc=v=>String(v??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
-function wordRun(text,{bold=false,size=22,color='26332A'}={}){return`<w:r><w:rPr>${bold?'<w:b/>':''}<w:color w:val="${color}"/><w:sz w:val="${size}"/></w:rPr><w:t xml:space="preserve">${xmlEsc(text)}</w:t></w:r>`}
-function wordParagraph(text,opts={}){const align=opts.align?`<w:pPr><w:jc w:val="${opts.align}"/></w:pPr>`:'';return`<w:p>${align}${wordRun(text,opts)}</w:p>`}
-function wordCell(text,bold=false){return`<w:tc><w:tcPr><w:tcW w:w="2600" w:type="dxa"/></w:tcPr><w:p>${wordRun(text,{bold,size:20})}</w:p></w:tc>`}
-async function exportReport(){
- if(!window.JSZip)return toast('Không tải được thư viện tạo file Word. Hãy kiểm tra kết nối mạng.');
- try{
-  const now=new Date(),rank=ranked(scores()),rows=[['Hạng','Lớp','Điểm'],...rank.map(([c,v],i)=>[String(i+1),c,String(v)])];
-  const tblRows=rows.map((r,i)=>`<w:tr>${r.map(v=>wordCell(v,i===0)).join('')}</w:tr>`).join('');
-  const borders='<w:top w:val="single" w:sz="6" w:color="B8C5BB"/><w:left w:val="single" w:sz="6" w:color="B8C5BB"/><w:bottom w:val="single" w:sz="6" w:color="B8C5BB"/><w:right w:val="single" w:sz="6" w:color="B8C5BB"/><w:insideH w:val="single" w:sz="4" w:color="D7DFD8"/><w:insideV w:val="single" w:sz="4" w:color="D7DFD8"/>';
-  const body=wordParagraph('BÁO CÁO THI ĐUA SAO ĐỎ',{bold:true,size:32,align:'center'})+wordParagraph('Liên đội Phước An',{bold:true,size:24,align:'center'})+wordParagraph(`Ngày lập: ${now.toLocaleString('vi-VN')}`)+wordParagraph(`Tuần đang thực hiện: ${S.activeWeek.number}`)+wordParagraph(`Số phiên chấm trong tuần: ${S.sessions.length}`)+wordParagraph('Bảng xếp hạng các lớp',{bold:true,size:24})+`<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>${borders}</w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="2600"/><w:gridCol w:w="2600"/><w:gridCol w:w="2600"/></w:tblGrid>${tblRows}</w:tbl>`+wordParagraph('Báo cáo được tạo tự động từ hệ thống SAO ĐỎ SỐ.',{size:18,color:'68756D'});
-  const xml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850"/></w:sectPr></w:body></w:document>`;
-  const zip=new JSZip();
-  zip.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
-  zip.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
-  zip.file('word/document.xml',xml);
-  const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
-  downloadBlob(`bao-cao-thi-dua-${now.toISOString().slice(0,10)}.docx`,blob);toast('Đã xuất báo cáo Word');
- }catch(e){toast('Không xuất được báo cáo: '+e.message)}
-}
-async function deleteCompetitionData(){
- if(!confirm('XÓA DỮ LIỆU THI ĐUA? Thao tác sẽ xóa điểm các lớp, phiên chấm, lịch sử tuần/tháng/năm và dữ liệu legacy. Tài khoản, phân công và tiêu chí được giữ lại.'))return;
- if(prompt('Để xác nhận, nhập chính xác: XOA DU LIEU THI DUA')!=='XOA DU LIEU THI DUA')return toast('Đã hủy thao tác xóa.');
- const b=$('#deleteCompetition');if(b)b.disabled=true;
- const{error}=await db.rpc('admin_reset_competition_data');
- if(error){if(b)b.disabled=false;return toast('Không thể xóa dữ liệu: '+error.message)}
- toast('Đã xóa dữ liệu thi đua; tài khoản, phân công và tiêu chí được giữ nguyên.');await load();
-}
-async function runSystemCheck(){
- const b=$('#systemCheck');if(b)b.disabled=true;
- const checks=[];
- try{
-  const{data:authData,error:authError}=await db.auth.getSession();
-  checks.push({label:'Phiên đăng nhập',level:!authError&&!!authData.session?'ok':'error',message:authError?authError.message:authData.session?'Đang đăng nhập.':'Không tìm thấy phiên đăng nhập.'});
-  const roleResult=await db.rpc('my_role');
-  checks.push({label:'Quyền Tổng phụ trách',level:!roleResult.error&&roleResult.data==='tongphutrach'?'ok':'error',message:roleResult.error?roleResult.error.message:roleResult.data==='tongphutrach'?'Quyền hợp lệ.':'Tài khoản hiện tại không có quyền Tổng phụ trách.'});
-  const remote=await db.from('school_state').select('revision').eq('id',1).maybeSingle();
-  const revisionMatch=!remote.error&&remote.data&&Number(remote.data.revision)===Number(S?.revision);
-  checks.push({label:'Kết nối dữ liệu thi đua',level:remote.error||!remote.data?'error':revisionMatch?'ok':'warning',message:remote.error?remote.error.message:!remote.data?'Không tìm thấy dữ liệu trạng thái.':revisionMatch?'Đã đồng bộ phiên bản '+remote.data.revision+'.':'Dữ liệu trên máy chủ đã đổi; hãy tải lại trang.'});
-  const criteria=await db.from('criteria').select('id',{count:'exact',head:true});
-  checks.push({label:'Tiêu chí chấm điểm',level:criteria.error||!criteria.count?'error':'ok',message:criteria.error?criteria.error.message:criteria.count?`Đọc được ${criteria.count} tiêu chí.`:'Chưa có tiêu chí chấm điểm.'});
-  const validState=!!S&&CLASSES.every(c=>S.classes?.[c]&&Number.isFinite(Number(S.classes[c].total)))&&Array.isArray(S.sessions)&&Array.isArray(S.weeks)&&Array.isArray(S.months)&&Array.isArray(S.years)&&Array.isArray(S.monthQueue)&&!!S.activeWeek;
-  checks.push({label:'Cấu trúc dữ liệu',level:validState?'ok':'error',message:validState?'Các trường điểm, lịch sử và tuần hiện tại hợp lệ.':'Thiếu hoặc sai cấu trúc dữ liệu thi đua.'});
- }catch(e){checks.push({label:'Kiểm tra hệ thống',level:'error',message:e.message})}
- finally{if(b)b.disabled=false}
- const labels={ok:'OK',warning:'CẢNH BÁO',error:'LỖI'};
- modal('Kiểm tra lỗi hệ thống',`<p>Thời điểm kiểm tra: ${esc(new Date().toLocaleString('vi-VN'))}</p><ul>${checks.map(c=>`<li><b>${esc(c.label)} — ${labels[c.level]}:</b> ${esc(c.message)}</li>`).join('')}</ul>`);
-}
-function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return`${t.getUTCFullYear()}-W${String(Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)).padStart(2,'0')}`}
-const sum=a=>Object.fromEntries(CLASSES.map(c=>[c,a.reduce((t,x)=>t+x.scores[c],0)]));
-const two=n=>String(n).padStart(2,'0');
-async function closeWeek(){
- if(!confirm(`Chốt tuần ${S.activeWeek.number}? Điểm 12 lớp sẽ về 0.`))return;
- const n=structuredClone(S),now=new Date(),w={id:n.activeWeek.id,number:n.activeWeek.number,iso:isoWeek(now),closedAt:now.toISOString(),closedBy:me.full_name,scores:scores(),sessions:n.sessions};
- n.weeks=[...n.weeks,w].slice(-35);n.meta.closedWeeksTotal++;
- n.monthQueue.push({number:w.number,iso:w.iso,scores:w.scores});
- if(n.monthQueue.length===4){
-  const m=++n.meta.monthsCreatedTotal;
-  n.months=[...n.months,{label:`Tháng ${two((m-1)%12+1)} · Năm học ${two(Math.ceil(m/12))}`,scores:sum(n.monthQueue),parts:n.monthQueue}].slice(-12);n.monthQueue=[];
-  if(m%12===0){const parts=n.months.map(({label,scores})=>({label,scores}));n.years=[...n.years,{label:`Năm học ${two(++n.meta.yearsCreatedTotal)}`,scores:sum(parts),parts}].slice(-5)}
- }
- CLASSES.forEach(c=>n.classes[c].total=0);n.sessions=[];
- n.activeWeek={id:crypto.randomUUID(),number:w.number+1,startedAt:now.toISOString()};
- if(await save(n)){toast('Đã chốt tuần');render()}
-}
-const lines=()=>[...crit.flatMap(k=>(draft[k.id]||[]).map(r=>({cid:k.id,name:k.name,pts:k.points,student:r.s.trim(),n:r.n}))),...custom.map(r=>({cid:null,name:r.name.trim(),pts:r.pts,student:r.s.trim(),n:r.n}))].filter(l=>Number(l.n)!==0||l.student||(l.cid===null&&l.name));
-function problem(a){
- if(!a.length)return'Phiếu đang trống';
- if(a.some(l=>!l.name||!Number.isInteger(l.n)||l.n<1||!Number.isInteger(l.pts)||!l.pts))return'Kiểm tra số lần (từ 1), tên mục và điểm (khác 0)';
- const over=crit.find(k=>k.max&&a.filter(l=>l.cid===k.id).reduce((t,l)=>t+l.n*l.pts,0)>k.max);
- return over?`“${over.name}” tối đa ${over.max} điểm`:'';
-}
-function score(){
- if(!mine.length){tab='week';return week()}
- const inp=(i,j,f,v,label,type='text')=>`<input type="${type}" data-i="${i}" data-j="${j}" data-f="${f}" value="${esc(v)}" placeholder="${label}" aria-label="${label}">`;
- $('#view').innerHTML=`<div class="score"><div><div class="card">${me.role==='saodo'?esc(me.study_class)+' → ':''}<select id="cls" aria-label="Lớp được chấm">${opts(mine,cls)}</select> <input id="q" placeholder="Tìm tiêu chí" aria-label="Tìm tiêu chí"></div>
- ${crit.map(k=>`<div class="card k" data-name="${esc(fold(k.name))}"><b>${esc(k.name)}</b> <span class="${k.points<0?'neg':''}">${k.points>0?'+':''}${k.points}${k.max?` (tối đa ${k.max})`:''}</span>${(draft[k.id]||[]).map((r,j)=>`<div class="row">${inp(k.id,j,'s',r.s,'Tên học sinh')}${inp(k.id,j,'n',r.n,'Số lần','number')}<button data-del="${k.id}" data-j="${j}" aria-label="Xóa dòng">✕</button></div>`).join('')}<div class="row"><button data-add="${k.id}">Thêm học sinh</button></div></div>`).join('')}
- ${custom.map((r,j)=>`<div class="card"><div class="row">${inp('c',j,'name',r.name,'Tên lỗi hoặc thành tích')}${inp('c',j,'pts',r.pts,'Điểm (+/−)','number')}</div><div class="row">${inp('c',j,'s',r.s,'Tên học sinh')}${inp('c',j,'n',r.n,'Số lần','number')}<button data-del="c" data-j="${j}" aria-label="Xóa mục">✕</button></div></div>`).join('')}
- <button id="more">+ Thêm mục khác</button></div><aside class="card total"><div id="sum" aria-live="polite"></div><div class="row"><button id="save" class="pri">Lưu phiếu</button><button id="reset">Làm mới phiếu</button></div></aside></div>`;
- const total=()=>{const a=lines(),d=a.reduce((t,l)=>t+(l.n*l.pts||0),0),b=S.classes[cls].total;$('#sum').innerHTML=`Lớp <b>${cls}</b> · hiện tại ${b} · phiên ${d} · dự kiến <b>${b+d}</b>${a.length?'<br><small class="neg">Phiếu có thay đổi chưa lưu</small>':''}`};total();
- $('#cls').onchange=e=>{cls=e.target.value;total()};
- $('#q').oninput=e=>document.querySelectorAll('.k').forEach(c=>c.hidden=!c.dataset.name.includes(fold(e.target.value)));
- $('#view').oninput=e=>{const{i,j,f}=e.target.dataset;if(!f)return;(i==='c'?custom:draft[i])[j][f]=f==='n'||f==='pts'?Number(e.target.value):e.target.value;total()};
- const redraw=()=>{const y=scrollY,q=$('#q').value;score();$('#q').value=q;$('#q').dispatchEvent(new Event('input'));scrollTo(0,y)};
- document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{(draft[b.dataset.add]??=[]).push({s:'',n:1});redraw()});
- document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{(b.dataset.del==='c'?custom:draft[b.dataset.del]).splice(+b.dataset.j,1);redraw()});
- $('#more').onclick=()=>{custom.push({name:'',pts:-5,s:'',n:1});redraw()};
- $('#reset').onclick=()=>{if(confirm('Xóa phiếu đang nhập?')){draft={};custom=[];redraw()}};
- $('#save').onclick=async e=>{
-  const a=lines(),err=problem(a);if(err)return toast(err);
-  const d=a.reduce((t,l)=>t+l.n*l.pts,0);if(!confirm(`Lưu phiếu lớp ${cls}: ${d} điểm?`))return;
-  e.target.disabled=true;
-  const n=structuredClone(S),before=n.classes[cls].total;
-  n.sessions.push({id:crypto.randomUUID(),week:n.activeWeek.id,class:cls,at:new Date().toISOString(),delta:d,before,after:before+d,lines:a,by:{id:me.id,email:me.email,name:me.full_name,role:me.role}});
-  n.classes[cls].total=before+d;
-  if(await save(n)){draft={};custom=[];toast('Đã lưu phiếu');render()}else e.target.disabled=false;
- };
-}
-function tools(){
-		 $('#view').innerHTML=`<div class="card">${admin()?'<div class="row"><button id="bak">Sao lưu JSON</button><button id="report">Xuất báo cáo Word</button><button id="deleteCompetition" class="danger">Xóa dữ liệu thi đua</button><button id="systemCheck">Kiểm tra lỗi hệ thống</button><button id="showRoleAccounts" type="button" class="pri" aria-controls="roleAccountsPanel" aria-expanded="false">Danh sách tài khoản theo chức vụ</button></div><div id="roleAccountsPanel" hidden><p id="roleAccountsStatus">Nhấn nút để tải danh sách tài khoản.</p><div id="roleAccounts"></div></div>':'Chỉ Tổng phụ trách dùng được các tiện ích quản trị.'}</div>`;
-		 if(!admin())return;
-		 $('#bak').onclick=()=>download('saodo-backup.json',JSON.stringify({format:'PHUOCAN_SAODO_BACKUP',schemaVersion:4,exportedAt:new Date().toISOString(),data:S}),'application/json');
-		 $('#report').onclick=exportReport;
-		 $('#deleteCompetition').onclick=deleteCompetitionData;
-		 $('#systemCheck').onclick=runSystemCheck;
-	 let loaded=false;
-	 $('#showRoleAccounts').onclick=async e=>{
-	  const panel=$('#roleAccountsPanel'),open=panel.hidden;
-	  panel.hidden=!open;e.currentTarget.setAttribute('aria-expanded',String(open));
-	  if(open&&!loaded){e.currentTarget.disabled=true;$('#roleAccountsStatus').textContent='Đang tải danh sách…';loaded=await loadRoleAccounts();e.currentTarget.disabled=false}
-	 };
-}
-async function loadRoleAccounts(){
-	 const status=$('#roleAccountsStatus'), box=$('#roleAccounts');
-	 if(!status||!box)return false;
-	 const{data,error}=await db.rpc('admin_list_role_accounts');
-	 if(error){status.textContent='Không tải được danh sách tài khoản: '+error.message;return false}
-	 if(!Array.isArray(data)||!data.length){status.textContent='Chưa có tài khoản.';return true}
-	 status.textContent=`Có ${data.length} tài khoản`;
-	 const rows=data.slice().sort((a,b)=>(ROLES[a.role]||a.role||'').localeCompare(ROLES[b.role]||b.role||'','vi'));
-	 box.innerHTML=`<div class="scroll"><table><thead><tr><th>Họ tên</th><th>Email</th><th>Chức vụ</th><th>Trạng thái</th></tr></thead><tbody>${rows.map(u=>`<tr><td>${esc(u.full_name)}</td><td>${esc(u.email)}</td><td>${esc(ROLES[u.role]||u.role)}</td><td>${esc(u.status)}</td></tr>`).join('')}</tbody></table></div>`;
-	 return true;
-}
-async function assign(){
- const{data,error}=await db.rpc('admin_list_scout_assignments');
- if(error||!data.length)return toast(error?error.message:'Chưa có tài khoản Sao Đỏ');
- modal('Phân công Sao Đỏ',`<div class="row"><select id="u" aria-label="Tài khoản">${data.map((u,i)=>`<option value="${i}">${esc(u.full_name)}</option>`).join('')}</select></div>
- <div class="row"><label>Đang học <select id="sc">${opts(CLASSES)}</select></label><label>Cần chấm (giữ Ctrl để chọn nhiều) <select id="tc" multiple size="6">${opts(CLASSES)}</select></label><button id="ok" class="pri">Lưu phân công</button></div><p id="pv"></p>
- <div class="scroll"><table><tr><th>Họ tên</th><th>Email</th><th>Trạng thái</th><th>Đang học → cần chấm</th></tr>${data.map(u=>`<tr><td>${esc(u.full_name)}</td><td>${esc(u.email)}</td><td>${esc(u.status)}</td><td>${esc(u.study_class)} → ${esc(u.classes.join(', '))}</td></tr>`).join('')}</table></div>`);
- const chosen=()=>[...$('#tc').selectedOptions].map(o=>o.value);
- const preview=()=>$('#pv').textContent=`${data[$('#u').value].full_name}: ${$('#sc').value} → ${chosen().join(', ')}`;
- const suggest=()=>{const next=CLASSES[(CLASSES.indexOf($('#sc').value)+1)%12];[...$('#tc').options].forEach(o=>o.selected=o.value===next);preview()};
- const user=()=>{const u=data[$('#u').value];$('#sc').value=u.study_class||'6A';suggest();if(u.classes.length){[...$('#tc').options].forEach(o=>o.selected=u.classes.includes(o.value));preview()}};
- $('#u').onchange=user;$('#sc').onchange=suggest;$('#tc').onchange=preview;user();
- $('#ok').onclick=async()=>{const{error}=await db.rpc('admin_save_scout_assignment_v2',{p_user_id:data[$('#u').value].user_id,p_classes:chosen(),p_study_class:$('#sc').value});if(error)return toast(error.message);$('#dlg').close();toast('Đã lưu phân công')};
-}
-
-if(!SUPABASE_URL||!SUPABASE_ANON_KEY)$('#app').innerHTML='<p class="card auth">Hãy điền SUPABASE_URL và SUPABASE_ANON_KEY trong index.html.</p>';
-else{
- db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
- db.auth.onAuthStateChange(async ev=>{if(ev==='PASSWORD_RECOVERY'){const password=prompt('Mật khẩu mới (từ 6 ký tự)');if(password){const{error}=await db.auth.updateUser({password});toast(error?error.message:'Đã đổi mật khẩu')}}});
- db.auth.getSession().then(({data})=>data.session?enter(data.session.user):auth());
-}
-</script></body></html>
+/* Ripple khi bấm nút — chỉ thêm hiệu ứng, không thay đổi hành vi nút */
+document.addEventListener('pointerdown',function(e){
+  var b=e.target.closest&&e.target.closest('button');
+  if(!b||b.disabled||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement('span');
+  s.className='ripple';
+  s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
+  b.appendChild(s);
+  setTimeout(function(){s.remove()},600);
+},{passive:true});
+</script>
